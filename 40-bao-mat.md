@@ -7,6 +7,8 @@
 **Bảo mật đang là điểm yếu lớn nhất của hệ sinh thái.** Có **9 lỗi P0** (xem [30](30-so-dang-ky-loi.md#p0-nghiêm-trọng)), trong đó 2 lỗi **đang bị phơi ra Internet ngay lúc này** và đã được xác nhận bằng request HEAD (không tải nội dung):
 
 1. **BUG-001 — Bản backup DB của bongtra.vn tải được công khai.** Đường dẫn có dạng `/backups/<tên-db>_<ngày>.sql.gz`. Ngày 08-12, file của 07-12 và 08-12 đều trả 200, dung lượng khoảng 4,9 MB. Chỉ có việc liệt kê thư mục là bị chặn. Tên file đoán được, nên **phải coi như dữ liệu đã lộ**.
+Dòng thời gian, nguyên nhân và đánh giá tính cố ý của sự cố này: [44-su-co-lo-backup-bongtra-vn.md](44-su-co-lo-backup-bongtra-vn.md).
+
 2. **BUG-002 — `storage/logs/laravel.log` của bongtra.vn công khai.** File khoảng 30 MB, có username DB, IP khách, SQL, và secret do PreOrder gửi sang (BUG-011, BUG-025). Lỗi phát hiện từ 04-12 nhưng chưa vá.
 
 Bảy lỗi P0 còn lại đã được xác nhận trong code. Mức độ thực tế của một số lỗi còn phụ thuộc cấu hình prod mà review này không đọc được:
