@@ -28,6 +28,7 @@
 | [41-du-lieu-va-tich-hop.md](41-du-lieu-va-tich-hop.md) | DB từng hệ thống, nguồn sự thật, đồng bộ, rủi ro lệch dữ liệu |
 | [42-devops-van-hanh.md](42-devops-van-hanh.md) | CI/CD, VPS, cPanel, backup, EAS/OTA, môi trường, giám sát |
 | [43-chat-luong-code-va-test.md](43-chat-luong-code-va-test.md) | LOC, test, lint, CI, nhất quán giữa các repo |
+| [60-tai-chinh-ke-toan/cam-nang-tiep-quan/](60-tai-chinh-ke-toan/cam-nang-tiep-quan/) | Bổ sung 15-12: cẩm nang tiếp quản module Tài chính – Kế toán cho người mới (14 chương, trừ Chuyển đổi đo lường): kiến thức nền F&B, quy tắc tính tiền, import, lập lương, khuyến mãi, đối soát, kỹ thuật, checklist, sự cố, lộ trình học |
 | [50-rui-ro.md](50-rui-ro.md) | 22 rủi ro: xác suất × ảnh hưởng, người chịu trách nhiệm đề xuất |
 | [51-lo-trinh-khac-phuc.md](51-lo-trinh-khac-phuc.md) | Lộ trình khẩn cấp / 30 / 60 / 90 ngày, ước lượng công |
 | [52-cau-hoi-mo.md](52-cau-hoi-mo.md) | Các điểm cần CEO/tech lead quyết định |
