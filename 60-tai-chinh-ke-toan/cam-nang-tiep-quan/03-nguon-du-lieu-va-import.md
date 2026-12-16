@@ -139,9 +139,17 @@ Bẫy đã gặp: dòng "Bổ sung do lỗi" mang ngày của **đơn gốc** n�
 
 ## 9. Map chi nhánh
 
-- D05 ghi chi nhánh bằng POSID/tên cũ (VD `93908`). Finance đổi về mã Office (`CN*`) qua bảng **`branch_name_mappings`** + danh sách chi nhánh lấy từ Office.
-- File app ghi theo **cửa hàng trên app** (store id/tên của Grab, Shopee…). Map qua **`channel_partner_stores`** (`channel_code`, `store_id`, `store_name`, `branch_code`).
-- Dòng không map được → `branch_code` rỗng → báo cáo gom vào "Chưa gán chi nhánh" và **bị bỏ khỏi Doanh thu lập lương**. Khi mở chi nhánh mới hoặc đối tác đổi tên cửa hàng, **phải cập nhật map trước khi import**.
+**Mã chi nhánh lưu trong `sales_items.branch_code` là mã cửa hàng số của FABI/IPOS (POSID, VD `93908`), không phải mã Office `CN*`.** Tên chi nhánh chỉ được tra lúc hiển thị: danh sách chi nhánh từ Office (cache 1 giờ) khớp với `branch_name_mappings` theo tên. Chi tiết ở chương 10 mục 5.
+
+**D05** — parser lấy mã chi nhánh theo thứ tự (`FabiParser`):
+
+1. File nhiều sheet, tên sheet dạng `93908 - ...` → lấy số đầu tên sheet.
+2. Không thì → cột "CHI NHÁNH"/"BRANCH" trong file.
+3. Không thì → cột "CỬA HÀNG": tra tên trong **`branch_name_mappings`** (`store_name` → mã FABI). Không thấy → **ghi chính tên cửa hàng vào `branch_code`**, và báo cáo hiện một "chi nhánh" lạ mang tên đó.
+
+**File app** ghi theo **cửa hàng trên app** (store id/tên của Grab, Shopee…). Map qua **`channel_partner_stores`** (`channel_code`, `store_id`, `store_name`, `branch_code`), tra theo `store_id` trước, rồi theo tên. Không map được → `branch_code` rỗng → báo cáo gom vào **"Chưa gán chi nhánh"** và **bị bỏ khỏi Doanh thu lập lương**.
+
+⚠️ Mã chi nhánh được **ghi vào dòng lúc import**. Sửa map sau đó **không tự sửa** dòng đã vào; phải import lại những ngày đó. Vì vậy khi mở chi nhánh mới, gộp chi nhánh, hoặc đối tác đổi tên cửa hàng, **phải cập nhật map trước khi import**.
 
 ## 10. Xoá batch, chạy tiếp, xuất dữ liệu
 

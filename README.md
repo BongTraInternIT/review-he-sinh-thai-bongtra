@@ -28,10 +28,14 @@
 | [41-du-lieu-va-tich-hop.md](41-du-lieu-va-tich-hop.md) | DB từng hệ thống, nguồn sự thật, đồng bộ, rủi ro lệch dữ liệu |
 | [42-devops-van-hanh.md](42-devops-van-hanh.md) | CI/CD, VPS, cPanel, backup, EAS/OTA, môi trường, giám sát |
 | [43-chat-luong-code-va-test.md](43-chat-luong-code-va-test.md) | LOC, test, lint, CI, nhất quán giữa các repo |
+| [44-su-co-lo-backup-bongtra-vn.md](44-su-co-lo-backup-bongtra-vn.md) | Ghi nhận sự cố lộ backup DB và log bongtra.vn: dòng thời gian, nguyên nhân, tính cố ý, việc cần làm |
+| [60-tai-chinh-ke-toan/](60-tai-chinh-ke-toan/) | Rà soát chuyên sâu tài chính – kế toán (mỗi chủ đề một file) |
+| [60-tai-chinh-ke-toan/chuong-trinh-khuyen-mai/](60-tai-chinh-ke-toan/chuong-trinh-khuyen-mai/) | Bổ sung 09-12: review ba tab Chương trình khuyến mãi, quyền cấu hình, audit log và checklist vận hành |
 | [60-tai-chinh-ke-toan/cam-nang-tiep-quan/](60-tai-chinh-ke-toan/cam-nang-tiep-quan/) | Bổ sung 15-12: cẩm nang tiếp quản module Tài chính – Kế toán cho người mới (14 chương, trừ Chuyển đổi đo lường): kiến thức nền F&B, quy tắc tính tiền, import, lập lương, khuyến mãi, đối soát, kỹ thuật, checklist, sự cố, lộ trình học |
 | [50-rui-ro.md](50-rui-ro.md) | 22 rủi ro: xác suất × ảnh hưởng, người chịu trách nhiệm đề xuất |
 | [51-lo-trinh-khac-phuc.md](51-lo-trinh-khac-phuc.md) | Lộ trình khẩn cấp / 30 / 60 / 90 ngày, ước lượng công |
 | [52-cau-hoi-mo.md](52-cau-hoi-mo.md) | Các điểm cần CEO/tech lead quyết định |
+| [53-lo-hong-kien-thuc-16-12-2026.md](53-lo-hong-kien-thuc-16-12-2026.md) | Bổ sung 16-12: những mảng người tiếp quản còn chưa nắm (tổng hợp từ lịch sử làm việc 24/11–16/12), kèm Phần F chi tiết Tài chính – Kế toán và lộ trình học |
 | [99-phu-luc-bang-chung.md](99-phu-luc-bang-chung.md) | Kiểm kê repo, số liệu GitHub/LOC, tài liệu, lệnh và file đã đọc |
 
 ## Phạm vi
