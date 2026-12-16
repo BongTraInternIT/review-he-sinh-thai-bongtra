@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chuyển đổi đo lường — Tài liệu v2 cho dev tiếp quản</title>
+<style>
+:root { --bg:#fbfaf7; --fg:#1f2328; --muted:#5d646d; --line:#e3e1db; --side:#f3f1ec; --accent:#2f6f4f;
+  --code-bg:#f1efe9; --warn:#b4541a; --warn-bg:#fdf1e7; --note-bg:#eef4f0; --codebox-bg:#eef1f6; --codebox:#3a5a8c; }
+@media (prefers-color-scheme: dark) { :root { --bg:#16181b; --fg:#e6e3dc; --muted:#9aa0a6; --line:#2d3136; --side:#1c1f23;
+  --accent:#7cc4a0; --code-bg:#22262b; --warn:#f0a56b; --warn-bg:#2a2019; --note-bg:#1b2621; --codebox-bg:#1c2230; --codebox:#8fb0e6; } }
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 16px; }
+body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.65 -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+nav { position:fixed; top:0; left:0; bottom:0; width:300px; overflow-y:auto; background:var(--side); border-right:1px solid var(--line); padding:20px 16px 40px; font-size:14px; }
+nav .brand { font-weight:700; font-size:15px; margin:0 0 4px; }
+nav .sub { color:var(--muted); font-size:12.5px; margin:0 0 16px; }
+nav ul { list-style:none; margin:0; padding:0; }
+nav > ul > li { margin:0 0 10px; }
+nav > ul > li > a { font-weight:600; }
+nav ul ul { margin:4px 0 0 10px; padding-left:10px; border-left:1px solid var(--line); }
+nav ul ul li { margin:2px 0; }
+nav a { color:var(--fg); text-decoration:none; display:block; padding:1px 4px; border-radius:4px; }
+nav ul ul a { color:var(--muted); }
+nav a:hover, nav a.active { color:var(--accent); background:rgba(47,111,79,.08); }
+main { margin-left:300px; padding:32px 48px 120px; }
+.chapter { max-width:880px; padding-bottom:40px; margin-bottom:48px; border-bottom:2px solid var(--line); }
+h1 { font-size:30px; line-height:1.25; margin:8px 0 20px; }
+h2 { font-size:22px; margin:40px 0 12px; padding-top:8px; border-top:1px solid var(--line); }
+h3 { font-size:18px; margin:28px 0 8px; }
+h4 { font-size:16px; margin:20px 0 6px; }
+a { color:var(--accent); }
+p, li { margin:8px 0; }
+code { font:13.5px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; background:var(--code-bg); padding:1px 5px; border-radius:4px; }
+pre { background:var(--code-bg); border:1px solid var(--line); border-radius:8px; padding:14px 16px; overflow-x:auto; }
+pre code { background:none; padding:0; font-size:13px; line-height:1.5; }
+.table { overflow-x:auto; margin:12px 0; }
+table { border-collapse:collapse; width:100%; font-size:14.5px; }
+th, td { border:1px solid var(--line); padding:7px 10px; text-align:left; vertical-align:top; }
+th { background:var(--side); font-weight:600; }
+tbody tr:nth-child(even) td { background:rgba(127,127,127,.04); }
+blockquote { margin:14px 0; padding:10px 16px; border-left:4px solid var(--accent); background:var(--note-bg); border-radius:0 8px 8px 0; }
+blockquote.warn { border-color:var(--warn); background:var(--warn-bg); }
+blockquote.code { border-color:var(--codebox); background:var(--codebox-bg); }
+blockquote > :first-child { margin-top:0; } blockquote > :last-child { margin-bottom:0; }
+blockquote pre { background:var(--bg); }
+details { margin:12px 0; padding:10px 14px; border:1px dashed var(--line); border-radius:8px; }
+summary { cursor:pointer; font-weight:600; color:var(--accent); }
+hr { border:0; border-top:1px solid var(--line); margin:28px 0; }
+.toggle { display:none; }
+@media (max-width: 900px) {
+  nav { position:static; width:auto; border-right:0; border-bottom:1px solid var(--line); max-height:none; }
+  main { margin-left:0; padding:20px; }
+}
+@media print { nav { display:none; } main { margin:0; padding:0; } .chapter { page-break-after:always; border:0; } details { display:block; } }
+</style>
+</head>
+<body>
+<nav>
+  <p class="brand">Chuyển đổi đo lường · v2</p>
+  <p class="sub">Tài liệu cho dev tiếp quản · kiểm với code 16-12-2026</p>
+  <ul>
+<li><a href="#gioi-thieu">Giới thiệu &amp; lộ trình đọc</a><ul><li><a href="#gioi-thieu--v2-khac-v1-the-nao">v2 khác v1 thế nào?</a></li><li><a href="#gioi-thieu--doc-theo-thu-tu-nay">Đọc theo thứ tự này</a></li><li><a href="#gioi-thieu--buc-tranh-mot-trang">Bức tranh một trang</a></li><li><a href="#gioi-thieu--ba-cau-nen-thuoc-truoc-khi-mo-code">Ba câu nên thuộc trước khi mở code</a></li><li><a href="#gioi-thieu--tai-lieu-lien-quan">Tài liệu liên quan</a></li><li><a href="#gioi-thieu--dung-lai-ban-html">Dựng lại bản HTML</a></li></ul></li>
+<li><a href="#00-doc-5-phut">0. Đọc 5 phút: module này giải bài toán gì?</a><ul><li><a href="#00-doc-5-phut--cau-hoi-duy-nhat">Câu hỏi duy nhất</a></li><li><a href="#00-doc-5-phut--ba-cong-thuc">Ba công thức</a></li><li><a href="#00-doc-5-phut--mau-sac">Màu sắc</a></li><li><a href="#00-doc-5-phut--bon-nguon-du-lieu-va-ai-dua-vao">Bốn nguồn dữ liệu và ai đưa vào</a></li><li><a href="#00-doc-5-phut--hai-he-thong-phai-nho">Hai hệ thống phải nhớ</a></li><li><a href="#00-doc-5-phut--ba-dieu-de-hieu-nham-nhat">Ba điều dễ hiểu nhầm nhất</a></li></ul></li>
+<li><a href="#01-mot-thang-cua-hop-vai">1. Một tháng của hộp vải</a><ul><li><a href="#01-mot-thang-cua-hop-vai--nhan-vat">Nhân vật</a></li><li><a href="#01-mot-thang-cua-hop-vai--buoc-0-chuan-bi-lam-tu-truoc-mot-lan">Bước 0 — Chuẩn bị (làm từ trước, một lần)</a></li><li><a href="#01-mot-thang-cua-hop-vai--dong-thoi-gian-cua-ky-11">Dòng thời gian của kỳ 11</a></li><li><a href="#01-mot-thang-cua-hop-vai--tom-tat-con-so-nao-sinh-ra-o-buoc-nao">Tóm tắt: con số nào sinh ra ở bước nào</a></li></ul></li>
+<li><a href="#02-quy-doi-don-vi">2. Quy đổi đơn vị: vì sao một hộp vải có 3 con số?</a><ul><li><a href="#02-quy-doi-don-vi--van-de-ba-noi-ba-kieu-don-vi">Vấn đề: ba nơi, ba kiểu đơn vị</a></li><li><a href="#02-quy-doi-don-vi--y-chinh-gram-nao-thi-chia-cho-so-nao">Ý chính: gram nào thì chia cho số nào?</a></li><li><a href="#02-quy-doi-don-vi--ba-con-so-tren-mot-nguyen-lieu">Ba con số trên một nguyên liệu</a></li><li><a href="#02-quy-doi-don-vi--bang-tra-phep-tinh-nao-dung-so-nao-theo-ngay-nao">Bảng tra: phép tính nào dùng số nào, theo ngày nào</a></li><li><a href="#02-quy-doi-don-vi--don-vi-nao-duoc-hieu-la-gram">Đơn vị nào được hiểu là gram?</a></li><li><a href="#02-quy-doi-don-vi--thieu-so-quy-doi-thi-sao">Thiếu số quy đổi thì sao?</a></li><li><a href="#02-quy-doi-don-vi--ban-thanh-pham-btp">Bán thành phẩm (BTP)</a></li><li><a href="#02-quy-doi-don-vi--nhom-nhan-thay-the-gop-nhan">Nhóm nhãn thay thế (gộp nhãn)</a></li><li><a href="#02-quy-doi-don-vi--hang-ban-thang">Hàng bán thẳng</a></li></ul></li>
+<li><a href="#03-tinh-ly-thuyet">3. Tính Lý thuyết: từ hoá đơn ra "lượng đáng lẽ dùng"</a><ul><li><a href="#03-tinh-ly-thuyet--nguon-so-ly-bang-dish-sales">Nguồn số ly: bảng <code>dish_sales</code></a></li><li><a href="#03-tinh-ly-thuyet--cong-thuc-ban-hay-cong-thuc-nv-uong">Công thức bán hay công thức NV uống?</a></li><li><a href="#03-tinh-ly-thuyet--a-phan-co-dinh-cua-cong-thuc">(A) Phần cố định của công thức</a></li><li><a href="#03-tinh-ly-thuyet--b-phan-theo-muc-ngot">(B) Phần theo mức ngọt</a></li><li><a href="#03-tinh-ly-thuyet--c-ly-test-noi-bo">(C) Ly test nội bộ</a></li><li><a href="#03-tinh-ly-thuyet--d-doi-gram-ra-dvt-kiem-ke">(D) Đổi gram ra ĐVT kiểm kê</a></li><li><a href="#03-tinh-ly-thuyet--ket-qua-tra-ra">Kết quả trả ra</a></li><li><a href="#03-tinh-ly-thuyet--mon-bi-bo-qua">Món bị bỏ qua</a></li><li><a href="#03-tinh-ly-thuyet--danh-sach-hoa-don-drilldown-co-the-khong-cong-ra-dung-o">Danh sách hoá đơn ("drilldown") có thể không cộng ra đúng ô</a></li></ul></li>
+<li><a href="#04-ky-xnt-huy-chot">4. Kỳ, bảng XNT, phiếu huỷ, chốt kỳ, phiên bản theo ngày</a><ul><li><a href="#04-ky-xnt-huy-chot--4-1-ky-kiem-ke">4.1. Kỳ kiểm kê</a></li><li><a href="#04-ky-xnt-huy-chot--4-2-bang-xnt-mot-dong-mot-nguyen-lieu-trong-mot-ky">4.2. Bảng XNT: một dòng = một nguyên liệu trong một kỳ</a></li><li><a href="#04-ky-xnt-huy-chot--4-3-phieu-huy">4.3. Phiếu huỷ</a></li><li><a href="#04-ky-xnt-huy-chot--4-4-dong-kiem-va-xac-nhan">4.4. Đồng kiểm và xác nhận</a></li><li><a href="#04-ky-xnt-huy-chot--4-5-chot-ky-va-mo-lai">4.5. Chốt kỳ và mở lại</a></li><li><a href="#04-ky-xnt-huy-chot--4-6-phien-ban-theo-ngay-ap-dung-tu-ngay">4.6. Phiên bản theo ngày ("Áp dụng từ ngày")</a></li><li><a href="#04-ky-xnt-huy-chot--4-7-tien">4.7. Tiền</a></li></ul></li>
+<li><a href="#05-kien-truc-va-ban-do-code">5. Kiến trúc và bản đồ code</a><ul><li><a href="#05-kien-truc-va-ban-do-code--5-1-mot-request-di-qua-nhung-dau">5.1. Một request đi qua những đâu</a></li><li><a href="#05-kien-truc-va-ban-do-code--5-2-repo-finance-bongtraoffice-finance-backend">5.2. Repo Finance (<code>BongTraOffice-Finance/backend</code>)</a></li><li><a href="#05-kien-truc-va-ban-do-code--5-3-repo-office-bongtraoffice-website">5.3. Repo Office (<code>BongTraOffice-Website</code>)</a></li><li><a href="#05-kien-truc-va-ban-do-code--5-4-phan-quyen-bang-tra">5.4. Phân quyền: bảng tra</a></li><li><a href="#05-kien-truc-va-ban-do-code--5-5-bang-du-lieu-db-finance">5.5. Bảng dữ liệu (DB Finance)</a></li><li><a href="#05-kien-truc-va-ban-do-code--5-6-cache-vi-sao-sua-xong-ma-so-chua-doi">5.6. Cache: vì sao "sửa xong mà số chưa đổi"</a></li><li><a href="#05-kien-truc-va-ban-do-code--5-7-ngay-dau-tien-tiep-quan">5.7. Ngày đầu tiên tiếp quản</a></li></ul></li>
+<li><a href="#06-dieu-tra-mot-con-so">6. Điều tra một con số: "Sao dòng này đỏ?"</a><ul><li><a href="#06-dieu-tra-mot-con-so--buoc-1-hoi-ba-cau-truoc-khi-mo-code">Bước 1 — Hỏi ba câu trước khi mở code</a></li><li><a href="#06-dieu-tra-mot-con-so--buoc-2-lech-mot-noi-hay-lech-moi-noi">Bước 2 — Lệch một nơi hay lệch mọi nơi?</a></li><li><a href="#06-dieu-tra-mot-con-so--buoc-3-bang-trieu-chung">Bước 3 — Bảng triệu chứng</a></li><li><a href="#06-dieu-tra-mot-con-so--buoc-4-mo-hoa-don">Bước 4 — Mở hoá đơn</a></li><li><a href="#06-dieu-tra-mot-con-so--buoc-5-tinh-tay-bang-tinker-o-local">Bước 5 — Tính tay bằng tinker (ở local)</a></li><li><a href="#06-dieu-tra-mot-con-so--buoc-6-sua-dung-cho">Bước 6 — Sửa đúng chỗ</a></li></ul></li>
+<li><a href="#07-bay-va-loi-da-biet">7. Bẫy khi sửa code và lỗi đã biết</a><ul><li><a href="#07-bay-va-loi-da-biet--7-1-muoi-hai-cai-bay-khi-sua-code">7.1. Mười hai cái bẫy khi sửa code</a></li><li><a href="#07-bay-va-loi-da-biet--7-2-loi-da-biet-issue-168-ca-30-muc-con-mo-luc-14-12-2026">7.2. Lỗi đã biết (issue #168, cả 30 mục còn mở lúc 14-12-2026)</a></li><li><a href="#07-bay-va-loi-da-biet--7-3-thu-tu-sua-goi-y-theo-ban-danh-gia-09-12">7.3. Thứ tự sửa gợi ý (theo bản đánh giá 09-12)</a></li></ul></li>
+<li><a href="#08-tu-dien">8. Từ điển: chữ trên màn hình ↔ tên trong code</a><ul><li><a href="#08-tu-dien--kho-va-ky">Kho và kỳ</a></li><li><a href="#08-tu-dien--ban-hang-va-cong-thuc">Bán hàng và công thức</a></li><li><a href="#08-tu-dien--quy-doi">Quy đổi</a></li><li><a href="#08-tu-dien--ket-qua">Kết quả</a></li><li><a href="#08-tu-dien--nguoi-va-quyen">Người và quyền</a></li><li><a href="#08-tu-dien--viet-tat">Viết tắt</a></li></ul></li>
+  </ul>
+</nav>
+<main>
+<section class="chapter">
+<h1 id="gioi-thieu">Chuyển đổi đo lường — Tài liệu v2 (cho dev tiếp quản)</h1>
+<ul><li><strong>Dành cho:</strong> dev mới nhận module, chưa biết nghiệp vụ kho/pha chế của Bông Trà.</li><li><strong>Kiểm với code:</strong> <code>origin/main</code> ngày 16-12-2026 của <code>BongTraOffice-Finance</code> (<code>8649a3d</code>) và <code>BongTraOffice-Website</code> (<code>22c642d9</code>).</li><li><strong>Bản HTML:</strong> <a href="#gioi-thieu">index.html</a>, cùng nội dung, đọc trên trình duyệt có mục lục bên trái.</li><li><strong>Bản v1</strong> (hướng dẫn bấm từng nút, viết cho người vận hành): <a href="../chuyen-doi-do-luong/README.md">../chuyen-doi-do-luong/</a>.</li></ul>
+<h2 id="gioi-thieu--v2-khac-v1-the-nao">v2 khác v1 thế nào?</h2>
+<div class="table"><table><thead><tr><th></th><th>v1</th><th>v2</th></tr></thead><tbody><tr><td>Người đọc</td><td>Kế toán, SM, người vận hành</td><td><strong>Dev tiếp quản</strong></td></tr><tr><td>Cách sắp xếp</td><td>Theo tầng: nghiệp vụ / web / app</td><td><strong>Theo trình tự học</strong>: hiểu bài toán → đi theo một ví dụ → đào sâu từng phần → code</td></tr><tr><td>Thuật ngữ</td><td>Từ điển đặt ở đầu</td><td>Giới thiệu <strong>khi cần đến</strong>; từ điển để cuối, kèm tên cột trong DB</td></tr><tr><td>Ví dụ</td><td>Rải rác</td><td><strong>Một ví dụ xuyên suốt</strong>: hộp vải ở CN1, kỳ tháng 11</td></tr><tr><td>Code</td><td>Gần như không có</td><td>Mỗi phần có ô <strong>"Trong code"</strong>, cộng thêm một chương bản đồ code</td></tr></tbody></table></div>
+<p>v2 không thay v1. Khi cần biết một nút trên màn hình làm gì, mở v1.</p>
+<h2 id="gioi-thieu--doc-theo-thu-tu-nay">Đọc theo thứ tự này</h2>
+<div class="table"><table><thead><tr><th>#</th><th>File</th><th>Đọc xong bạn trả lời được</th><th>Thời gian</th></tr></thead><tbody><tr><td>0</td><td><a href="#00-doc-5-phut">00-doc-5-phut.md</a></td><td>Module này giải bài toán gì?</td><td>5 phút</td></tr><tr><td>1</td><td><a href="#01-mot-thang-cua-hop-vai">01-mot-thang-cua-hop-vai.md</a></td><td>Trong một tháng, ai làm gì, số liệu đi vào đâu?</td><td>20 phút</td></tr><tr><td>2</td><td><a href="#02-quy-doi-don-vi">02-quy-doi-don-vi.md</a></td><td>Vì sao một hộp vải có tới 3 con số quy đổi?</td><td>15 phút</td></tr><tr><td>3</td><td><a href="#03-tinh-ly-thuyet">03-tinh-ly-thuyet.md</a></td><td>Từ hoá đơn bán ra "lượng đáng lẽ dùng" như thế nào?</td><td>15 phút</td></tr><tr><td>4</td><td><a href="#04-ky-xnt-huy-chot">04-ky-xnt-huy-chot.md</a></td><td>Kỳ, bảng XNT, phiếu huỷ, chốt kỳ, phiên bản theo ngày chạy ra sao?</td><td>20 phút</td></tr><tr><td>5</td><td><a href="#05-kien-truc-va-ban-do-code">05-kien-truc-va-ban-do-code.md</a></td><td>Một request đi qua những đâu? File nào làm gì? Bảng nào lưu gì?</td><td>25 phút</td></tr><tr><td>6</td><td><a href="#06-dieu-tra-mot-con-so">06-dieu-tra-mot-con-so.md</a></td><td>Khi có người hỏi "sao dòng này đỏ?", tôi lần theo thế nào?</td><td>15 phút</td></tr><tr><td>7</td><td><a href="#07-bay-va-loi-da-biet">07-bay-va-loi-da-biet.md</a></td><td>Chỗ nào dễ sai khi sửa code? Lỗi nào đang mở?</td><td>15 phút</td></tr><tr><td>8</td><td><a href="#08-tu-dien">08-tu-dien.md</a></td><td>Từ tiếng Việt trên màn hình ↔ tên cột/biến trong code</td><td>tra cứu</td></tr></tbody></table></div>
+<p><strong>Tổng khoảng 2 giờ.</strong> Cuối mỗi file có 2–3 câu <strong>tự kiểm tra</strong>, đáp án nằm trong phần thu gọn.</p>
+<h2 id="gioi-thieu--buc-tranh-mot-trang">Bức tranh một trang</h2>
+<pre class="code"><code>            CHUẨN BỊ (làm một lần, sửa khi đổi menu / đổi hàng)
+            ┌──────────────────────────────────────────────────────┐
+            │ Nguyên liệu + 3 con số quy đổi    (tab Tham chiếu)    │
+            │ Công thức từng món + mức ngọt     (tab Định lượng)    │
+            └───────────────────────────┬──────────────────────────┘
+                                        │
+  ┌─────────── VẾ 1: ĐÁNG LẼ DÙNG ──────┼──────────────────────────────┐
+  │ Hoá đơn FABI/IPOS ─► dish_sales ─► × công thức ─► ÷ quy đổi ─► LÝ THUYẾT
+  └─────────────────────────────────────────────────────────────────────┤
+                                                                        ├─► TỶ LỆ = Thực SD ÷ Lý thuyết
+  ┌─────────── VẾ 2: THỰC SỰ DÙNG ──────────────────────────────────────┤      🟢 / 🟡 / 🔴
+  │ Tồn đầu (chép từ kỳ trước)                                          │
+  │ + Nhập  (file KiotViet)                                             │
+  │ − Tồn cuối (SM đếm kho)                       = THỰC SD ────────────┘
+  │ − Huỷ   (phiếu huỷ trên app/web)                                    │
+  └─────────────────────────────────────────────────────────────────────┘
+                                        │
+                              CHỐT KỲ ─► đóng băng số (snapshot)</code></pre>
+<h2 id="gioi-thieu--ba-cau-nen-thuoc-truoc-khi-mo-code">Ba câu nên thuộc trước khi mở code</h2>
+<ol><li><strong>Mọi phép tính đều làm cho từng nguyên liệu, ở từng chi nhánh, trong từng kỳ.</strong> Không có con số "toàn chuỗi" nào được lưu; tổng hợp đều cộng lúc hiển thị.</li><li><strong>Finance tính, Office gác cửa.</strong> Toàn bộ dữ liệu và công thức tính nằm ở <code>BongTraOffice-Finance</code>. <code>BongTraOffice-Website</code> lo giao diện (web, app) và kiểm quyền / ca làm trước khi chuyển request sang Finance.</li><li><strong>Kỳ chưa chốt thì số "sống".</strong> Lý thuyết được tính lại mỗi lần mở bảng, theo công thức và quy đổi hiện tại. Chỉ kỳ đã chốt mới đọc số đóng băng.</li></ol>
+<h2 id="gioi-thieu--tai-lieu-lien-quan">Tài liệu liên quan</h2>
+<ul><li>Bản đánh giá chất lượng module (09-12): <a href="../chuyen-doi-do-luong/09-danh-gia-xay-dung-va-chat-luong-09-12-2026.md">../chuyen-doi-do-luong/09-danh-gia-xay-dung-va-chat-luong-09-12-2026.md</a></li><li>Danh sách lỗi MEA-01…30: issue <code>BongTraFnB/BongTraOffice-Website#168</code> (còn mở, cập nhật 14-12)</li><li>Ghi chép lịch sử của dev trước: <code>BongTraOffice-Website/prompts/FEATURES/measurement.md</code>. Lưu ý: các <strong>changelog ở đầu file</strong> là chính xác; các mục <strong>Database / Calculation / API / Frontend ở cuối file đã cũ</strong> (vẫn tả cách tính v1), đừng tin mấy mục đó.</li><li>Chạy toàn hệ thống ở local: <code>local-dev/README.md</code></li></ul>
+<h2 id="gioi-thieu--dung-lai-ban-html">Dựng lại bản HTML</h2>
+<p>Sửa file <code>.md</code> rồi chạy:</p>
+<pre class="code lang-bash"><code>node _build/build-html.mjs</code></pre>
+<p>Script đọc mọi file <code>NN-*.md</code> trong thư mục này và ghi đè <code>index.html</code>. Không cần cài thư viện nào.</p>
+</section>
+<section class="chapter">
+<h1 id="00-doc-5-phut">0. Đọc 5 phút: module này giải bài toán gì?</h1>
+<h2 id="00-doc-5-phut--cau-hoi-duy-nhat">Câu hỏi duy nhất</h2>
+<p>Mỗi tháng, ở mỗi cửa hàng, kế toán muốn biết:</p>
+<blockquote class="note"><p><strong>"Cửa hàng đã dùng hết bao nhiêu nguyên liệu, và con số đó có khớp với số ly đã bán không?"</strong></p></blockquote>
+<p>Ví dụ: tháng 11, CN1 bán 600 ly trà vải, mỗi ly cần 40 g vải. Vậy <strong>đáng lẽ</strong> cửa hàng dùng hết 24.000 g vải. Nếu thực tế kho hụt đi nhiều hơn thế, phần chênh lệch đi đâu? Có thể do pha dư tay, làm đổ, hàng hỏng mà không báo, đếm kho sai, hoặc thất thoát.</p>
+<p>Module <strong>Chuyển đổi đo lường</strong> tính chênh lệch đó cho <strong>từng nguyên liệu × từng chi nhánh × từng tháng</strong>, rồi tô màu để kế toán biết chỗ nào cần điều tra.</p>
+<blockquote class="note"><p><strong>Về cái tên.</strong> Tên lấy từ file Excel cũ của kế toán ("ĐO LƯỜNG MM_YYYY.xlsx"). Bản chất module là <strong>kiểm soát hao hụt nguyên liệu</strong>. Chữ "chuyển đổi" xuất hiện vì phải <strong>đổi đơn vị</strong>: công thức ghi gram, còn kho đếm theo hộp. Issue MEA-27 đề xuất đổi tên, nhưng chưa làm.</p></blockquote>
+<h2 id="00-doc-5-phut--ba-cong-thuc">Ba công thức</h2>
+<pre class="code"><code>(1) LÝ THUYẾT  = số ly bán × lượng nguyên liệu mỗi ly      → đổi ra đơn vị kho
+(2) THỰC SD    = Tồn đầu + Nhập − Tồn cuối − Huỷ             (đơn vị kho)
+(3) TỶ LỆ      = THỰC SD ÷ LÝ THUYẾT</code></pre>
+<ul><li><strong>Lý thuyết</strong> là lượng <em>đáng lẽ</em> phải dùng. Hệ thống tự tính từ dữ liệu bán hàng và công thức.</li><li><strong>Thực SD</strong> (thực sử dụng) là lượng <em>thật sự</em> đã biến khỏi kho, không tính phần đã báo huỷ.</li><li><strong>Tỷ lệ</strong> gần 100% là tốt.</li></ul>
+<p>Hãy hình dung kho như một cái xô nước:</p>
+<pre class="code"><code>   Tồn đầu ──►┌──────────┐◄── Nhập (mua thêm)
+              │   KHO    │
+              │          │──► Huỷ (đổ bỏ, có phiếu)
+              │          │──► Thực SD (dùng để pha chế)
+              └──────────┘
+                  ▲
+             Tồn cuối (đếm còn lại)
+
+   Thực SD = cái gì vào − cái gì còn − cái gì đổ bỏ có khai báo</code></pre>
+<h2 id="00-doc-5-phut--mau-sac">Màu sắc</h2>
+<p>Ngưỡng mặc định là <strong>5%</strong>:</p>
+<pre class="code"><code>   dùng THIẾU                    dùng VỪA          dùng DƯ
+◄──────────────┬──────────────────────────┬──────────┬──────────────►
+     🔴 đỏ     95%        🟢 xanh       100%  🟡 vàng 105%   🔴 đỏ</code></pre>
+<p>Phía "dùng dư" có vùng vàng làm đệm. Phía "dùng thiếu" quá 5% thì đỏ luôn, vì dùng <em>ít hơn</em> công thức nhiều cũng bất thường (thường do đếm sai hoặc công thức khai sai). Không tính được tỷ lệ thì hiện ⚪ "Chưa có DL".</p>
+<h2 id="00-doc-5-phut--bon-nguon-du-lieu-va-ai-dua-vao">Bốn nguồn dữ liệu và ai đưa vào</h2>
+<div class="table"><table><thead><tr><th>Con số</th><th>Nguồn</th><th>Ai</th><th>Khi nào</th></tr></thead><tbody><tr><td>Số ly bán</td><td>Hoá đơn máy bán hàng <strong>FABI/IPOS</strong>, import vào Finance</td><td>Kế toán / tự động (n8n)</td><td>Hằng ngày</td></tr><tr><td>Nhập</td><td>File "Báo cáo xuất nhập tồn" của <strong>KiotViet</strong> (phần mềm mua hàng)</td><td>Kế toán</td><td>Cuối kỳ</td></tr><tr><td>Tồn cuối</td><td><strong>SM đếm kho</strong> (đồng kiểm) trên app</td><td>Cửa hàng trưởng</td><td>Ngày cuối kỳ</td></tr><tr><td>Huỷ</td><td><strong>Phiếu huỷ</strong> trên app/web</td><td>Thu ngân, SM</td><td>Hằng ngày</td></tr></tbody></table></div>
+<p>Thêm hai thứ kế toán khai một lần: <strong>công thức</strong> từng món và <strong>cách quy đổi</strong> từng nguyên liệu.</p>
+<blockquote class="note"><p><strong>Rác vào, rác ra.</strong> Tỷ lệ chỉ đúng khi cả bốn nguồn đúng. Khi một nguyên liệu lệch <strong>cùng chiều ở mọi chi nhánh</strong>, thủ phạm thường là công thức hoặc quy đổi, không phải cửa hàng.</p></blockquote>
+<h2 id="00-doc-5-phut--hai-he-thong-phai-nho">Hai hệ thống phải nhớ</h2>
+<pre class="code"><code>  App Office (SM, thu ngân)      Web Office (kế toán, SM, quản lý)
+             │                                │
+             └──────────────┬─────────────────┘
+                            ▼
+           BongTraOffice-Website  backend  =  "CỔNG GÁC"
+           kiểm: bạn là ai, quyền gì, hôm nay có ca thu ngân không
+                            │
+                            ▼
+           BongTraOffice-Finance  backend  =  "BỘ NÃO"
+           lưu mọi dữ liệu đo lường, tính mọi con số</code></pre>
+<p>Phần lớn code nghiệp vụ nằm ở <strong>Finance</strong>. Giao diện web và app nằm ở repo <strong>Website</strong>.</p>
+<h2 id="00-doc-5-phut--ba-dieu-de-hieu-nham-nhat">Ba điều dễ hiểu nhầm nhất</h2>
+<ol><li><strong>Huỷ không phải là "dùng".</strong> Hàng huỷ có phiếu bị <em>trừ ra</em> khỏi Thực SD. Báo huỷ khống sẽ kéo tỷ lệ về gần 100% và che hao hụt.</li><li><strong>Chưa đếm kho thì tỷ lệ cao vọt, không phải bằng 0.</strong> Ô tồn cuối chưa nhập có giá trị 0, nên Thực SD bằng cả kho, dẫn tới đỏ hàng loạt.</li><li><strong>Sửa công thức có thể làm đổi số các tháng cũ.</strong> Mọi kỳ chưa chốt đều tính lại ngay, trừ khi bạn chọn "Áp dụng từ ngày".</li></ol>
+<hr>
+<h3 id="00-doc-5-phut--tu-kiem-tra">Tự kiểm tra</h3>
+<ol><li>Tồn đầu 10, nhập 90, tồn cuối 12,5, huỷ 1. Thực SD bằng bao nhiêu?</li><li>Tỷ lệ 96% có màu gì? Còn 104%?</li><li>Dữ liệu và phép tính nằm ở repo nào?</li></ol>
+<details><summary>Đáp án</summary>
+<ol><li>10 + 90 − 12,5 − 1 = <strong>86,5</strong>.</li><li>96% → 🟢 (nằm trong 95–100%). 104% → 🟡 (trên 100%, dưới 105%).</li><li><code>BongTraOffice-Finance</code>. Repo Website chỉ có giao diện và cổng gác.</li></ol>
+</details>
+<p>Đọc tiếp: <a href="#01-mot-thang-cua-hop-vai">01 — Một tháng của hộp vải</a></p>
+</section>
+<section class="chapter">
+<h1 id="01-mot-thang-cua-hop-vai">1. Một tháng của hộp vải</h1>
+<p>Chương này đi theo <strong>một nguyên liệu</strong> ở <strong>một chi nhánh</strong> trong <strong>một tháng</strong>. Mọi khái niệm còn lại của module chỉ là chi tiết thêm vào câu chuyện này.</p>
+<blockquote class="note"><p>Số liệu là <strong>minh hoạ</strong>, giống ví dụ trong v1. Mã món <code>TV01</code> là mã giả.</p></blockquote>
+<h2 id="01-mot-thang-cua-hop-vai--nhan-vat">Nhân vật</h2>
+<div class="table"><table><thead><tr><th>Ai / cái gì</th><th>Vai trò trong câu chuyện</th></tr></thead><tbody><tr><td><strong>VẢI ĐÓNG HỘP 565GR</strong></td><td>Nguyên liệu. Kho đếm theo <strong>hộp</strong></td></tr><tr><td><strong>Trà vải</strong> (mã <code>TV01</code>)</td><td>Món dùng nguyên liệu này: <strong>40 g cái vải</strong> mỗi ly</td></tr><tr><td><strong>CN1</strong></td><td>Chi nhánh</td></tr><tr><td><strong>Kỳ 11</strong></td><td>"Kỳ 31/10/2026 - 30/11/2026": khoảng thời gian giữa hai lần đếm kho</td></tr><tr><td><strong>Kế toán</strong></td><td>Khai công thức, nhập file KiotViet, đọc kết quả, chốt kỳ</td></tr><tr><td><strong>SM</strong> (cửa hàng trưởng)</td><td>Đếm kho cuối tháng, sửa phiếu huỷ</td></tr><tr><td><strong>Thu ngân</strong></td><td>Báo huỷ hàng trong ca</td></tr></tbody></table></div>
+<h2 id="01-mot-thang-cua-hop-vai--buoc-0-chuan-bi-lam-tu-truoc-mot-lan">Bước 0 — Chuẩn bị (làm từ trước, một lần)</h2>
+<p>Kế toán khai <strong>nguyên liệu</strong> ở tab <em>Tham chiếu quy đổi</em>:</p>
+<div class="table"><table><thead><tr><th>Ô trên form</th><th>Giá trị</th><th>Ý nghĩa ngắn</th></tr></thead><tbody><tr><td>Đơn vị kiểm kê (ĐVT)</td><td>hộp</td><td>Kho đếm bằng hộp</td></tr><tr><td>KL / bao bì</td><td>565 g</td><td>Hộp nặng 565 g, tính cả nước ngâm</td></tr><tr><td>Tham chiếu lẻ</td><td>565 g / hộp</td><td>Cân hộp mở dở được 565 g thì coi là 1 hộp</td></tr><tr><td>Tỷ lệ quy đổi pha chế</td><td>300 g / hộp</td><td>Mỗi hộp chỉ cho ra khoảng 300 g cái vải dùng để pha</td></tr></tbody></table></div>
+<p>Rồi khai <strong>công thức</strong> ở tab <em>Định lượng bán</em>: món <code>TV01</code> cần 40 g VẢI ĐÓNG HỘP 565GR. Công thức <em>NV uống</em> (ly nhân viên) của <code>TV01</code> cũng là 40 g.</p>
+<blockquote class="note"><p>Vì sao cần tới 3 con số quy đổi: xem <a href="#02-quy-doi-don-vi">chương 2</a>. Lúc này chỉ cần nhớ: <strong>gram trong công thức chia 300</strong>, còn <strong>gram cân phần lẻ chia 565</strong>.</p></blockquote>
+<blockquote class="code"><p><strong>Trong code.</strong> Nguyên liệu là một dòng <code>ingredients</code> (các cột <code>inventory_unit</code>, <code>package_weight_g</code>, <code>loose_reference_g</code>, <code>recipe_conversion_g</code>). Công thức là các dòng <code>recipe_items</code> (<code>product_code</code>, <code>ingredient_id</code>, <code>recipe_quantity</code>/<code>recipe_unit</code>, <code>accounting_quantity</code>/<code>accounting_unit</code>, <code>is_internal</code>). Tất cả nằm ở DB Finance.</p></blockquote>
+<h2 id="01-mot-thang-cua-hop-vai--dong-thoi-gian-cua-ky-11">Dòng thời gian của kỳ 11</h2>
+<pre class="code"><code> 31/10          01/11 ─────────── trong tháng ─────────── 30/11            đầu tháng 12
+   │              │                                         │                   │
+ SM đếm kho     bán hàng mỗi ngày, import FABI          23:30 hệ thống      kế toán nhập KiotViet,
+ cuối kỳ 10     thu ngân báo huỷ khi có hàng hỏng       TỰ MỞ kỳ 11         xem So sánh, chốt kỳ
+ (= 10 hộp)                                             SM đếm kho kỳ 11</code></pre>
+<h3 id="01-mot-thang-cua-hop-vai--31-10-dem-kho-ky-truoc">① 31/10 — đếm kho kỳ trước</h3>
+<p>SM đếm kho cuối kỳ 10: còn <strong>10 hộp nguyên</strong>, không có hộp mở dở. Số này lưu vào tồn cuối của kỳ 10.</p>
+<h3 id="01-mot-thang-cua-hop-vai--01-11-30-11-ban-hang">② 01/11 → 30/11 — bán hàng</h3>
+<p>Mỗi ngày máy FABI/IPOS ghi hoá đơn. Kế toán (hoặc luồng n8n tự động) import file bán hàng vào Finance. Cả tháng CN1 bán <strong>600 ly</strong> <code>TV01</code> cho khách, cộng <strong>15 ly</strong> cho nhân viên uống.</p>
+<blockquote class="code"><p><strong>Trong code.</strong> File FABI → bảng <code>sales_items</code> → <code>DishSalesProjector</code> chép sang bảng <code>dish_sales</code>. Mỗi dòng <code>dish_sales</code> có <code>branch_code_canonical = 'CN1'</code>, <code>order_date</code>, <code>product_code</code>, <code>quantity</code>, và cờ <code>staff_recipe</code> cho biết dùng công thức <em>bán</em> hay <em>NV uống</em>. Module đo lường <strong>chỉ đọc <code>dish_sales</code></strong>.</p></blockquote>
+<h3 id="01-mot-thang-cua-hop-vai--12-11-thu-ngan-bao-huy-1-hop">③ 12/11 — thu ngân báo huỷ 1 hộp</h3>
+<p>Một hộp vải bị phồng. Thu ngân mở app → <em>Kiểm kê hàng</em> → <em>Báo huỷ</em>, chọn VẢI ĐÓNG HỘP 565GR, số lượng <strong>1 hộp</strong>, lý do "Hư hỏng".</p>
+<p>Điểm bất ngờ: <strong>lúc này kỳ 11 chưa tồn tại</strong> (đến 30/11 mới tự mở). Phiếu huỷ vẫn được lưu với ngày huỷ 12/11, chỉ là chưa được cộng vào kỳ nào.</p>
+<blockquote class="code"><p><strong>Trong code.</strong> Phiếu lưu ở <code>measurement_cancellations</code> (đầu phiếu: chi nhánh, <code>cancel_date</code>) và <code>measurement_cancellation_items</code> (từng dòng: nguyên liệu, <code>qty_decrease</code>, <code>unit</code>). Khi lưu, <code>MeasurementCancellationItemObserver</code> gọi <code>MeasurementWasteCalculator::recomputeForDate('CN1', '2026-11-12')</code>. Hàm này tìm kỳ chứa ngày 12/11, không thấy nên không làm gì.</p></blockquote>
+<h3 id="01-mot-thang-cua-hop-vai--30-11-luc-23-30-he-thong-tu-mo-ky-11">④ 30/11 lúc 23:30 — hệ thống tự mở kỳ 11</h3>
+<p>Ngày cuối tháng, lúc 23:30, một tác vụ định kỳ tạo kỳ mới cho mỗi chi nhánh:</p>
+<ul><li>Ngày bắt đầu = ngày kết thúc kỳ trước = <strong>31/10</strong>.</li><li>Ngày kết thúc = hôm nay = <strong>30/11</strong>.</li><li><strong>Tồn đầu</strong> của từng nguyên liệu được chép từ tồn cuối kỳ 10, nên tồn đầu vải = <strong>10 hộp</strong>.</li><li>Cột <strong>Huỷ</strong> được tính lại từ mọi phiếu huỷ trong khoảng 01/11 → 30/11, nên huỷ vải = <strong>1 hộp</strong>.</li></ul>
+<p>Vì sao khoảng dữ liệu bắt đầu từ 01/11 mà không phải 31/10? Vì ngày 31/10 là ngày đếm kho của kỳ 10, đã thuộc kỳ 10. Kỳ 11 lấy dữ liệu <strong>từ ngày hôm sau</strong>. Xem <a href="#khoang-ngay-du-lieu">chương 4</a>.</p>
+<blockquote class="code"><p><strong>Trong code.</strong> <code>routes/console.php</code> lên lịch lệnh <code>measurement:auto-open-periods</code> chạy 23:30 giờ VN, chỉ vào ngày cuối tháng. Lệnh (<code>AutoOpenInventoryPeriods</code>) tạo <code>inventory_periods</code> với <code>is_auto_opened = true</code>, gọi <code>InventoryPeriod::carryForwardOpeningBalancesFrom($previous)</code> rồi <code>MeasurementWasteCalculator::recomputePeriod()</code>. Mỗi nguyên liệu có một dòng <code>inventory_movements</code> trong kỳ.</p></blockquote>
+<h3 id="01-mot-thang-cua-hop-vai--toi-30-11-sm-dem-kho">⑤ Tối 30/11 — SM đếm kho</h3>
+<p>SM mở app → <em>Đồng kiểm kho</em>, chọn vải:</p>
+<ul><li><strong>SL nguyên</strong> (số hộp chưa mở): <strong>12</strong></li><li><strong>SL lẻ</strong> (cân hộp đang mở dở, tính bằng gram): <strong>282,5</strong></li></ul>
+<p>Hệ thống đổi ngay: 282,5 ÷ <strong>565</strong> (tham chiếu lẻ) = 0,5 hộp. Vậy <strong>tồn cuối = 12,5 hộp</strong>.</p>
+<p>Đếm xong mọi mặt hàng, SM bấm <strong>Xác nhận hoàn tất đồng kiểm</strong>. App khoá sửa; trên web kế toán thấy nhãn "SM đã xác nhận".</p>
+<blockquote class="code"><p><strong>Trong code.</strong> App gọi <code>POST measurement-mobile/periods/{id}/movements</code> lên <strong>Office</strong>. <code>MeasurementMobileGateController</code> kiểm người này là SM của CN1, rồi chuyển sang Finance <code>POST measurement/periods/{id}/movements</code>. Finance lưu <code>closing_qty_whole = 12</code>, <code>closing_qty_loose_g = 282.5</code>. Trước khi ghi xuống DB, <code>InventoryMovement::recalculate()</code> tự tính <code>closing_qty</code> và <code>actual_usage_qty</code>. <strong>Không client nào gửi Thực SD lên.</strong></p></blockquote>
+<h3 id="01-mot-thang-cua-hop-vai--dau-thang-12-ke-toan-nhap-file-kiotviet">⑥ Đầu tháng 12 — kế toán nhập file KiotViet</h3>
+<p>Kế toán xuất "Báo cáo xuất nhập tồn" từ KiotViet cho CN1, khoảng 01/11 → 30/11, rồi nạp vào tab XNT. Dòng vải trong file ghi nhập <strong>90 hộp</strong>, không trả hàng. Vậy cột <strong>Nhập = 90</strong>. Đơn giá nhập cũng được ghi lại để tính tiền.</p>
+<blockquote class="code"><p><strong>Trong code.</strong> <code>InventoryController::importKiotViet</code> dùng <code>KiotVietStockParser</code> đọc file <code>.xls</code>. Mỗi mã hàng KiotViet được khớp với nguyên liệu theo <strong>mã</strong> (bảng <code>ingredient_kiotviet_codes</code>) trước, rồi mới theo <strong>tên</strong>. Kết quả ghi vào <code>received_qty</code>, <code>received_value</code>, <code>unit_price</code> của dòng <code>inventory_movements</code>.</p></blockquote>
+<p>Lúc này bảng XNT của vải đã đủ số:</p>
+<div class="table"><table><thead><tr><th>Tồn đầu</th><th>+ Nhập</th><th>− Tồn cuối</th><th>− Huỷ</th><th>= <strong>Thực SD</strong></th></tr></thead><tbody><tr><td>10</td><td>90</td><td>12,5</td><td>1</td><td><strong>86,5 hộp</strong></td></tr></tbody></table></div>
+<h3 id="01-mot-thang-cua-hop-vai--ke-toan-mo-tab-so-sanh-ly-thuyet-duoc-tinh">⑦ Kế toán mở tab So sánh — Lý thuyết được tính</h3>
+<p><strong>Lý thuyết không lưu sẵn ở đâu cả.</strong> Mỗi lần mở tab, Finance tính lại:</p>
+<div class="table"><table><thead><tr><th>Món</th><th>Loại</th><th>Số ly (01/11–30/11)</th><th>Lượng mỗi ly</th><th>Gram</th></tr></thead><tbody><tr><td>TV01</td><td>Bán</td><td>600</td><td>40 g</td><td>24.000</td></tr><tr><td>TV01</td><td>NV uống</td><td>15</td><td>40 g</td><td>600</td></tr><tr><td></td><td></td><td></td><td><strong>Cộng</strong></td><td><strong>24.600 g</strong></td></tr></tbody></table></div>
+<p>Đổi ra hộp: 24.600 ÷ <strong>300</strong> (tỷ lệ quy đổi pha chế) = <strong>82 hộp</strong>.</p>
+<p><strong>Tỷ lệ</strong> = 86,5 ÷ 82 = <strong>105,5%</strong>, lớn hơn hoặc bằng 105% nên 🔴 <strong>lệch nhiều</strong>.</p>
+<blockquote class="code"><p><strong>Trong code.</strong> <code>GET measurement/periods/{id}/compare</code> → <code>MeasurementReportController</code> → (cache 30 giây) → <code>MeasurementCalculationService::compare()</code>. Hàm này gọi <code>theoreticalUsage()</code> để ra Lý thuyết, đọc <code>actual_usage_qty</code> từ <code>inventory_movements</code>, chia ra tỷ lệ, rồi gọi <code>usageStatus()</code> để chọn màu.</p></blockquote>
+<h3 id="01-mot-thang-cua-hop-vai--ke-toan-dieu-tra">⑧ Kế toán điều tra</h3>
+<p>Cửa hàng dùng dư khoảng 4,5 hộp. Trước khi kết luận cửa hàng làm thất thoát, kế toán kiểm:</p>
+<ol><li><strong>Các chi nhánh khác có cùng lệch khoảng 5% không?</strong> Nếu có, nghi con số 300 g/hộp hoặc 40 g/ly chưa đúng thực tế.</li><li><strong>Bấm ô "Pha chế"</strong> để xem danh sách hoá đơn: có món nào dùng vải mà chưa khai công thức không?</li><li><strong>Số đếm và file KiotViet</strong> đã đúng chưa? Xem lịch sử đồng kiểm.</li></ol>
+<p>Cách lần theo một con số từ góc nhìn dev: <a href="#06-dieu-tra-mot-con-so">chương 6</a>.</p>
+<h3 id="01-mot-thang-cua-hop-vai--chot-ky">⑨ Chốt kỳ</h3>
+<p>Kế toán bấm <strong>Chốt kỳ</strong>. Hệ thống hiện một checklist (còn thay đổi chờ duyệt không, có món chưa có công thức không, có Thực SD âm không…) chỉ để tham khảo, sau đó:</p>
+<ul><li>Chụp toàn bộ bảng So sánh của kỳ lưu lại thành <strong>snapshot</strong>.</li><li>Từ giờ kỳ 11 đọc số từ snapshot. Sửa công thức sau này cũng không làm đổi số kỳ 11.</li><li>Bảng XNT bị khoá. Phiếu huỷ ngày trong kỳ không sửa / xoá được nữa.</li></ul>
+<blockquote class="code"><p><strong>Trong code.</strong> <code>POST measurement/periods/{id}/close</code> → <code>MeasurementCalculationService::closeAndSnapshot()</code>. Hàm tính <code>compare()</code> một lần, rồi trong một transaction ghi các dòng <code>measurement_period_snapshots</code> và đặt <code>inventory_periods.status = 'closed'</code>.</p></blockquote>
+<h2 id="01-mot-thang-cua-hop-vai--tom-tat-con-so-nao-sinh-ra-o-buoc-nao">Tóm tắt: con số nào sinh ra ở bước nào</h2>
+<div class="table"><table><thead><tr><th>Con số</th><th>Bước</th><th>Lưu ở</th><th>Ai/cái gì ghi</th></tr></thead><tbody><tr><td>Quy đổi, công thức</td><td>0</td><td><code>ingredients</code>, <code>recipe_items</code></td><td>Kế toán (web)</td></tr><tr><td>Số ly bán</td><td>2</td><td><code>dish_sales</code></td><td>Import FABI → projector</td></tr><tr><td>Huỷ</td><td>3, 4</td><td><code>measurement_cancellation_items</code> → cộng vào <code>inventory_movements.waste_qty</code></td><td>Thu ngân/SM (app) → <code>MeasurementWasteCalculator</code></td></tr><tr><td>Tồn đầu</td><td>4</td><td><code>inventory_movements.opening_qty_*</code></td><td>Lệnh tự mở kỳ (chép từ kỳ trước)</td></tr><tr><td>Tồn cuối</td><td>5</td><td><code>inventory_movements.closing_qty_*</code></td><td>SM (app)</td></tr><tr><td>Nhập</td><td>6</td><td><code>inventory_movements.received_qty</code></td><td>Kế toán (file KiotViet)</td></tr><tr><td>Thực SD</td><td>5, 6 (mỗi lần lưu)</td><td><code>inventory_movements.actual_usage_qty</code></td><td><code>InventoryMovement::recalculate()</code></td></tr><tr><td>Lý thuyết, tỷ lệ, màu</td><td>7</td><td><strong>Không lưu</strong> (tính khi xem)</td><td><code>MeasurementCalculationService::compare()</code></td></tr><tr><td>Số đóng băng</td><td>9</td><td><code>measurement_period_snapshots</code></td><td><code>closeAndSnapshot()</code></td></tr></tbody></table></div>
+<hr>
+<h3 id="01-mot-thang-cua-hop-vai--tu-kiem-tra">Tự kiểm tra</h3>
+<ol><li>Thu ngân báo huỷ ngày 12/11 nhưng kỳ 11 chưa có. Số huỷ đó vào cột Huỷ lúc nào?</li><li>Lý thuyết của kỳ 11 được lưu trong bảng nào?</li><li>Nếu SM chưa đếm kho (tồn cuối = 0), tỷ lệ của vải sẽ là bao nhiêu?</li></ol>
+<details><summary>Đáp án</summary>
+<ol><li>Lúc 23:30 ngày 30/11, khi lệnh tự mở kỳ gọi <code>recomputePeriod()</code> cho kỳ mới.</li><li>Không bảng nào khi kỳ còn mở: tính lại mỗi lần xem. Khi kỳ đã chốt thì nằm trong <code>measurement_period_snapshots</code>.</li><li>Thực SD = 10 + 90 − 0 − 1 = 99. Tỷ lệ = 99 ÷ 82 ≈ 120,7%, 🔴 đỏ. Đây là lý do kỳ chưa đếm thì "đỏ hàng loạt".</li></ol>
+</details>
+<p>Đọc tiếp: <a href="#02-quy-doi-don-vi">02 — Quy đổi đơn vị</a></p>
+</section>
+<section class="chapter">
+<h1 id="02-quy-doi-don-vi">2. Quy đổi đơn vị: vì sao một hộp vải có 3 con số?</h1>
+<p>Phần này hay gây rối nhất, nhưng thực ra chỉ có một ý.</p>
+<h2 id="02-quy-doi-don-vi--van-de-ba-noi-ba-kieu-don-vi">Vấn đề: ba nơi, ba kiểu đơn vị</h2>
+<p>Cùng là hộp vải, mỗi nơi ghi một kiểu:</p>
+<div class="table"><table><thead><tr><th>Nơi</th><th>Ghi bằng</th><th>Ví dụ</th></tr></thead><tbody><tr><td>Công thức pha chế</td><td>gram <strong>cái vải</strong></td><td>40 g / ly</td></tr><tr><td>Kho khi đếm</td><td><strong>hộp</strong> + gram cân phần mở dở</td><td>12 hộp + 282,5 g</td></tr><tr><td>KiotViet khi nhập hàng</td><td>đơn vị mua</td><td>90 hộp</td></tr></tbody></table></div>
+<p>Muốn trừ được cho nhau thì mọi thứ phải đổi về <strong>một</strong> đơn vị chung: <strong>ĐVT kiểm kê</strong> (với vải là <em>hộp</em>). Toàn bộ "chuyển đổi" của module chỉ là việc đổi về hộp.</p>
+<h2 id="02-quy-doi-don-vi--y-chinh-gram-nao-thi-chia-cho-so-nao">Ý chính: gram nào thì chia cho số nào?</h2>
+<p>Hộp vải 565 g gồm khoảng 300 g cái vải và 265 g nước ngâm.</p>
+<pre class="code"><code>              HỘP VẢI 565 g
+      ┌───────────────────────────────┐
+      │  cái vải ≈ 300 g  │ nước ngâm │
+      └───────────────────────────────┘
+        ▲                        ▲
+        │                        │
+  Công thức pha chế ghi     SM cân hộp mở dở thì cân
+  gram CÁI VẢI              CẢ CÁI LẪN NƯỚC
+  → chia 300                → chia 565
+  (tỷ lệ quy đổi pha chế)   (tham chiếu lẻ)</code></pre>
+<p>Nếu dùng 565 cho cả hai, 24.600 g cái vải chỉ ra 43,5 hộp thay vì 82 hộp. Lý thuyết thấp đi gần một nửa, tỷ lệ lên gần 200%, và chi nhánh nào cũng đỏ dù cửa hàng không làm sai gì.</p>
+<h2 id="02-quy-doi-don-vi--ba-con-so-tren-mot-nguyen-lieu">Ba con số trên một nguyên liệu</h2>
+<div class="table"><table><thead><tr><th>Con số</th><th>Trả lời câu hỏi</th><th>Dùng khi</th><th>Để trống thì</th></tr></thead><tbody><tr><td><strong>KL / bao bì</strong> (<code>package_weight_g</code>)</td><td>1 ĐVT nặng bao nhiêu gram theo bao bì?</td><td>Làm số dự phòng; đổi quy cách KiotViet; gộp nhãn</td><td>Lấy KL thực dùng (<code>actual_usable_weight_g</code>)</td></tr><tr><td><strong>Tham chiếu lẻ</strong> (<code>loose_reference_g</code>)</td><td>Cân được bao nhiêu gram thì bằng 1 ĐVT?</td><td>Đổi <strong>SL lẻ khi đếm kho</strong>; đổi <strong>hàng huỷ ghi bằng gram</strong></td><td>Lấy KL / bao bì</td></tr><tr><td><strong>Tỷ lệ quy đổi pha chế</strong> (<code>recipe_conversion_g</code>)</td><td>Bao nhiêu gram <em>trong công thức</em> thì bằng 1 ĐVT?</td><td>Đổi <strong>Lý thuyết</strong> từ gram ra ĐVT</td><td>Lấy KL / bao bì</td></tr></tbody></table></div>
+<p>Quy tắc đặc biệt: nếu ĐVT là <code>kg</code> thì 1 ĐVT <strong>luôn = 1000 g</strong>, bất kể KL / bao bì ghi gì.</p>
+<blockquote class="code"><p><strong>Trong code</strong> (<code>app/Models/Ingredient.php</code>, Finance):</p>
+<pre class="code lang-php"><code>gramsPerInventoryUnit()        // kg → 1000; còn lại: package_weight_g ?: actual_usable_weight_g
+looseGramsPerUnit($date)       // phiên bản tham chiếu lẻ hiệu lực ngày $date ?: gramsPerInventoryUnit()
+recipeGramsPerUnit($date)      // phiên bản tỷ lệ quy đổi hiệu lực ngày $date ?: gramsPerInventoryUnit()</code></pre>
+<p>Tham số <code>$date</code> có vì hai con số dưới có <strong>phiên bản theo ngày</strong> (bảng <code>ingredient_conversion_versions</code>). Xem <a href="#04-ky-xnt-huy-chot">chương 4</a>.</p></blockquote>
+<h2 id="02-quy-doi-don-vi--bang-tra-phep-tinh-nao-dung-so-nao-theo-ngay-nao">Bảng tra: phép tính nào dùng số nào, theo ngày nào</h2>
+<div class="table"><table><thead><tr><th>Phép tính</th><th>Số dùng</th><th>Lấy phiên bản của ngày</th><th>Code</th></tr></thead><tbody><tr><td>Lý thuyết: gram → ĐVT</td><td>Tỷ lệ quy đổi pha chế</td><td><strong>ngày bán</strong></td><td><code>MeasurementCalculationService::theoreticalUsage</code></td></tr><tr><td>Tồn đầu: SL lẻ → ĐVT</td><td>Tham chiếu lẻ</td><td><strong>ngày bắt đầu kỳ</strong></td><td><code>InventoryMovement::recalculate</code></td></tr><tr><td>Tồn cuối: SL lẻ → ĐVT</td><td>Tham chiếu lẻ</td><td><strong>ngày kết thúc kỳ</strong></td><td><code>InventoryMovement::recalculate</code></td></tr><tr><td>Huỷ ghi gram → ĐVT</td><td>Tham chiếu lẻ</td><td><strong>ngày huỷ</strong></td><td><code>MeasurementWasteCalculator::toInventoryUnit</code></td></tr><tr><td>Bán thành phẩm → nguyên liệu</td><td>Hệ số đã lưu sẵn trên BTP</td><td>—</td><td><code>SemiFinishedProduct::expand</code></td></tr><tr><td>Quy cách KiotViet → ĐVT</td><td>KL / bao bì</td><td>—</td><td><code>InventoryController::importKiotViet</code></td></tr><tr><td>Gộp nhãn thay thế</td><td>KL / bao bì của từng nhãn</td><td>—</td><td><code>MeasurementCalculationService::poolSubstituteGroups</code></td></tr></tbody></table></div>
+<a id="don-vi-nao-duoc-hieu-la-gram"></a>
+<h2 id="02-quy-doi-don-vi--don-vi-nao-duoc-hieu-la-gram">Đơn vị nào được hiểu là gram?</h2>
+<p>Đây là chỗ dễ sai nhất trong code. <strong>Hai nơi dùng hai danh sách khác nhau</strong>:</p>
+<div class="table"><table><thead><tr><th>Nơi</th><th>Danh sách "đơn vị khối lượng"</th><th>Đơn vị khác thì</th></tr></thead><tbody><tr><td>Công thức (Lý thuyết)</td><td><code>mg</code>, <code>gr</code>, <code>g</code>, <code>gram</code>, <code>ml</code></td><td><strong>Cộng thẳng</strong>, coi như đã là ĐVT kiểm kê</td></tr><tr><td>Phiếu huỷ</td><td><code>mg</code>, <code>gr</code>, <code>g</code>, <code>gram</code>, <code>ml</code>, <code>kg</code>, <code>l</code>, <code>lit</code>, <code>lít</code></td><td><strong>Giữ nguyên số</strong>, coi như đã là ĐVT kiểm kê</td></tr></tbody></table></div>
+<p>Hệ quả: công thức ghi <code>0,02 kg</code> sẽ thành <strong>0,02 hộp</strong>, ghi <code>1 muỗng</code> sẽ thành <strong>1 hộp</strong>. Hệ thống không báo lỗi gì. Đây là lỗi đã biết <strong>MEA-08</strong>. Quy ước hiện tại: ô <em>định lượng kế toán</em> chỉ dùng <code>gr</code>, <code>ml</code>, <code>mg</code> hoặc đúng ĐVT kiểm kê.</p>
+<p>Ở tầng thấp hơn: <code>ml</code> được coi như <code>g</code> (1 ml ≈ 1 g), giống cách file Excel của kế toán làm.</p>
+<blockquote class="code"><p><strong>Mobile (từ 10-12-2026).</strong> Phiếu huỷ trên app cho chọn ĐVT kiểm kê, <code>ml</code> hoặc <code>gr</code>, nhưng chỉ khi nguyên liệu có số quy đổi (catalog trả <code>grams_per_unit</code>). App hiện dòng "≈ x chai" để người nhập kiểm. Bảng đơn vị ở <code>mobile/screens/Measurement/utils/cancellationUnits.ts</code> được giữ khớp với <code>MeasurementWasteCalculator::GRAMS_PER_UNIT</code> của Finance. <strong>Sửa bảng ở một bên thì phải sửa cả bên kia.</strong></p></blockquote>
+<h2 id="02-quy-doi-don-vi--thieu-so-quy-doi-thi-sao">Thiếu số quy đổi thì sao?</h2>
+<p>Nếu một nguyên liệu không có tỷ lệ quy đổi pha chế, KL / bao bì lẫn KL thực dùng, và ĐVT không phải kg, mà công thức lại ghi gram:</p>
+<ul><li><code>recipeGramsPerUnit()</code> trả <code>null</code>, nên nguyên liệu bị đánh dấu <code>missing_factor = true</code>.</li><li><strong>Toàn bộ phần gram của cả kỳ bị bỏ</strong>, Lý thuyết thành <code>null</code>, và màu là ⚪ "Chưa có DL".</li><li>Không có cảnh báo nào trên màn hình. Nguyên liệu cứ thế lặng lẽ rơi khỏi danh sách đỏ (lỗi đã biết <strong>MEA-07</strong>).</li></ul>
+<h2 id="02-quy-doi-don-vi--ban-thanh-pham-btp">Bán thành phẩm (BTP)</h2>
+<p><strong>BTP</strong> là thứ cửa hàng tự làm từ nguyên liệu: cốt trà, trân châu đã nấu, trà sữa pha sẵn… BTP không có trong KiotViet và không có công thức bán. BTP chỉ xuất hiện ở hai chỗ:</p>
+<ul><li><strong>Huỷ BTP</strong>, ví dụ đổ 3,3 lít cốt trà cuối ngày.</li><li><strong>Đếm tồn BTP</strong> cuối kỳ, ví dụ còn 1 kg trân châu đã nấu.</li></ul>
+<p>Khi đó hệ thống <strong>bung ngược</strong> BTP ra nguyên liệu gốc:</p>
+<pre class="code"><code>CỐT TRÀ LÀI: 100 g trà lài khô → 1650 ml cốt
+Trà lài có ĐVT = kg  →  1 ml cốt = 0,1 kg ÷ 1650 = 0,0000606 kg trà
+
+Huỷ 3300 ml cốt  →  3300 × 0,0000606 = 0,2 kg trà lài  →  cộng vào cột Huỷ của TRÀ LÀI</code></pre>
+<blockquote class="code"><p><strong>Trong code.</strong> Bảng <code>semi_finished_products</code> và <code>semi_finished_components</code> (<code>ingredient_id</code>, <code>qty_per_unit</code>). <strong>Hệ số <code>qty_per_unit</code> do frontend tính</strong> (form <code>SemiFinishedModal.tsx</code>, từ "dùng X gram làm ra N đơn vị") rồi gửi lên. Server chỉ kiểm hệ số lớn hơn 0 và lưu. <code>SemiFinishedProduct::expand($qty, $unit)</code> nhân <code>qty × qty_per_unit</code>. Nếu BTP định nghĩa theo gr/ml mà dòng huỷ ghi <code>kg</code>/<code>lít</code> thì nhân thêm 1000.</p>
+<p>Cờ <code>track_stock</code> (từ 08-12-2026): BTP loại "CỐT …" pha trong ngày rồi bỏ, nên không đếm tồn và không hiện ở màn đồng kiểm. Vẫn huỷ được bình thường.</p></blockquote>
+<h2 id="02-quy-doi-don-vi--nhom-nhan-thay-the-gop-nhan">Nhóm nhãn thay thế (gộp nhãn)</h2>
+<p>Một số thứ có nhiều nhãn hàng dùng thay nhau, ví dụ nhãn ngâm FRESKO / NIF / YIFON. Công thức chỉ trỏ tới <strong>một</strong> nhãn, nhưng cửa hàng có thể dùng nhãn khác. So từng nhãn riêng thì một nhãn ra 0%, nhãn kia ra 150%.</p>
+<p>Giải pháp: đặt cùng giá trị <code>substitute_group</code> cho các nhãn. Bảng So sánh sẽ <strong>gộp thành một dòng</strong>:</p>
+<ol><li>Chọn <strong>nhãn đại diện</strong> = nhãn có (tồn cuối + nhập) quy ra gram lớn nhất.</li><li>Đổi mọi số của từng nhãn ra gram (theo KL / bao bì của nhãn đó), rồi ra ĐVT của nhãn đại diện, rồi cộng.</li><li>Tính tỷ lệ trên tổng nhóm.</li></ol>
+<blockquote class="code"><p><strong>Cạm bẫy trong code.</strong> <code>poolSubstituteGroups()</code> dùng <code>gramsPerInventoryUnit() ?: 1.0</code>. Nhãn thiếu KL / bao bì bị coi như <strong>1 g/ĐVT</strong> mà không báo gì. Ngoài ra snapshot của kỳ đã chốt <strong>không lưu</strong> thông tin gộp nhãn (MEA-11).</p></blockquote>
+<h2 id="02-quy-doi-don-vi--hang-ban-thang">Hàng bán thẳng</h2>
+<p>Bánh, ăn vặt, quà tặng, ấn phẩm: bán 1 cái tức là dùng 1 cái. Các món thuộc những nhóm này ở trang <em>Tài chính → Cấu hình</em> được <strong>tự tạo thành nguyên liệu</strong>, kèm công thức 1:1 (<code>ConfigIngredientSync</code>, lệnh <code>measurement:sync-config-ingredients</code>, nút "Đồng bộ từ Cấu hình").</p>
+<hr>
+<h3 id="02-quy-doi-don-vi--tu-kiem-tra">Tự kiểm tra</h3>
+<ol><li>SM cân hộp vải mở dở được 113 g. Tồn lẻ là bao nhiêu hộp?</li><li>Công thức ghi "0,04 kg vải". Lý thuyết sẽ sai thế nào?</li><li>Bạn đổi bảng đơn vị trong <code>cancellationUnits.ts</code> của app. Còn phải sửa ở đâu nữa?</li></ol>
+<details><summary>Đáp án</summary>
+<ol><li>113 ÷ 565 (tham chiếu lẻ) = <strong>0,2 hộp</strong>.</li><li><code>kg</code> không nằm trong danh sách đơn vị khối lượng của công thức, nên mỗi ly bị cộng <strong>0,04 hộp</strong> thay vì 40 g ÷ 300 = 0,133 hộp. Lý thuyết thấp đi khoảng 3,3 lần (MEA-08).</li><li><code>MeasurementWasteCalculator::GRAMS_PER_UNIT</code> ở Finance, và cách <code>MeasurementMobileGateController</code> tính <code>grams_per_unit</code> trong catalog.</li></ol>
+</details>
+<p>Đọc tiếp: <a href="#03-tinh-ly-thuyet">03 — Tính Lý thuyết</a></p>
+</section>
+<section class="chapter">
+<h1 id="03-tinh-ly-thuyet">3. Tính Lý thuyết: từ hoá đơn ra "lượng đáng lẽ dùng"</h1>
+<p>Ở chương 1, Lý thuyết của vải chỉ là <code>615 ly × 40 g ÷ 300</code>. Ngoài đời có thêm bốn chi tiết làm phép tính phức tạp hơn. Chương này đi qua từng chi tiết theo đúng thứ tự trong code.</p>
+<p>Toàn bộ nằm trong <strong>một hàm</strong>: <code>MeasurementCalculationService::theoreticalUsage($branchCode, $from, $to)</code> ở Finance.</p>
+<pre class="code"><code>LÝ THUYẾT = (A) phần CỐ ĐỊNH của công thức       × số ly
+          + (B) phần THEO MỨC NGỌT               × số lượt chọn từng mức
+          + (C) LY TEST nội bộ                   (lượng khai sẵn)
+          rồi (D) đổi gram → ĐVT kiểm kê         (theo ngày bán)</code></pre>
+<h2 id="03-tinh-ly-thuyet--nguon-so-ly-bang-dish-sales">Nguồn số ly: bảng <code>dish_sales</code></h2>
+<p>Module <strong>không đọc thẳng <code>sales_items</code></strong> (bảng doanh thu). Nó đọc <code>dish_sales</code>, một bảng chiếu riêng cho đo lường do <code>DishSalesProjector</code> sinh ra mỗi khi import file bán hàng.</p>
+<p>Vì sao có bảng riêng? Bông Trà bán qua nhiều kênh (tại chỗ, Grab, ShopeeFood, Xanh SM…). File đối soát của các sàn không có chi tiết món, còn máy FABI/IPOS ở quầy thì <strong>luôn bấm từng ly</strong>, kể cả đơn app. Vì vậy số ly cho đo lường <strong>luôn lấy từ FABI/IPOS</strong>.</p>
+<div class="table"><table><thead><tr><th>Cột <code>dish_sales</code></th><th>Dùng để</th></tr></thead><tbody><tr><td><code>branch_code_canonical</code></td><td>Mã chi nhánh chuẩn <code>CN1</code>…<code>CN5</code>. FABI dùng mã số riêng (ví dụ <code>68614</code>); projector tự đổi</td></tr><tr><td><code>order_date</code>, <code>order_code</code></td><td>Lọc theo khoảng ngày của kỳ; ghép ly với ghi chú mức ngọt cùng đơn</td></tr><tr><td><code>product_code</code>, <code>quantity</code></td><td>Món nào, bao nhiêu ly</td></tr><tr><td><code>staff_recipe</code></td><td><code>true</code> thì dùng công thức <strong>NV uống</strong> (xem dưới)</td></tr><tr><td><code>is_sweetness_note</code>, <code>sweetness_suffix</code>, <code>base_product_code</code></td><td>Dòng ghi chú "ĐƯỜNG ĐÁ" (mức ngọt)</td></tr></tbody></table></div>
+<blockquote class="note"><p>Nếu file bán của một ngày <strong>chưa được import</strong>, Lý thuyết của ngày đó bằng 0, dẫn tới tỷ lệ cao giả. Khi số lạ, việc đầu tiên là kiểm trang Import.</p>
+<p>Sau khi đổi quy tắc chiếu, chạy lại bằng <code>php artisan measurement:rebuild-dish-sales --month=YYYY-MM</code> (có <code>--sync-flags</code>, <code>--dry-run</code>).</p></blockquote>
+<h2 id="03-tinh-ly-thuyet--cong-thuc-ban-hay-cong-thuc-nv-uong">Công thức bán hay công thức NV uống?</h2>
+<p>Mỗi mã món có thể có <strong>hai bộ công thức</strong>: <em>bán</em> (<code>recipe_items.is_internal = false</code>) và <em>NV uống</em> (<code>is_internal = true</code>). Ly nào dùng bộ nào là do cờ <code>dish_sales.staff_recipe</code> quyết định. Quy tắc kế toán chốt ngày 13-10-2026:</p>
+<pre class="code"><code>Dòng bán thuộc chương trình loại "Nội bộ"?
+ ├─ Không → công thức BÁN
+ └─ Có ───┬─ mã có đoạn "-LK" hoặc tên có "KHÁCH MANG LY"  → công thức NV UỐNG
+          ├─ món TOPPING (nhóm TOPPING hoặc mã bắt đầu "TP") → công thức NV UỐNG
+          └─ còn lại                                        → công thức BÁN</code></pre>
+<blockquote class="code"><p><strong>Trong code.</strong> <code>DishSalesProjector::isStaffLine()</code>. Cùng quy tắc được viết lại bằng SQL trong <code>syncFlags()</code>; <strong>sửa một chỗ thì sửa cả hai</strong>. Ly dùng công thức NV uống mà món chưa có công thức NV uống thì đóng góp 0.</p></blockquote>
+<p><strong>Tên gọi gây nhầm:</strong> cột tên <code>is_internal</code> có ở cả <code>sales_items</code> (đơn thuộc chương trình nội bộ, dùng cho doanh thu) lẫn <code>recipe_items</code> (công thức NV uống). Trong <code>theoreticalUsage()</code>, câu SQL đặt alias <code>staff_recipe AS is_internal</code>. Đọc code nhớ phân biệt ba nghĩa này.</p>
+<h2 id="03-tinh-ly-thuyet--a-phan-co-dinh-cua-cong-thuc">(A) Phần cố định của công thức</h2>
+<p>Với mỗi dòng (món, ngày bán, bán/NV):</p>
+<ol><li>Lấy các dòng <code>recipe_items</code> của món, <strong>lọc theo phiên bản hiệu lực ngày bán</strong> (<code>activeOn()</code>: <code>effective_from &lt;= ngày &lt;= effective_to</code>).</li><li>Với mỗi nguyên liệu: <code>số ly × định lượng kế toán</code>. Nếu <code>accounting_quantity</code> trống thì dùng <code>recipe_quantity</code>.</li><li>Đơn vị là gram/ml/mg thì cộng vào "gram". Đơn vị khác thì cộng vào "đếm" (xem <a href="#don-vi-nao-duoc-hieu-la-gram">chương 2</a>).</li></ol>
+<p><strong>Hai loại định lượng trên một dòng công thức:</strong></p>
+<div class="table"><table><thead><tr><th></th><th>Ví dụ</th><th>Dùng để</th></tr></thead><tbody><tr><td>Định lượng <strong>công thức</strong> (<code>recipe_quantity</code>/<code>recipe_unit</code>)</td><td>"5 trái vải"</td><td>Hiển thị cột <em>Pha chế</em> (đơn vị gốc, chưa quy đổi)</td></tr><tr><td>Định lượng <strong>kế toán</strong> (<code>accounting_quantity</code>/<code>accounting_unit</code>)</td><td>"40 gr"</td><td><strong>Tính Lý thuyết</strong></td></tr></tbody></table></div>
+<h3 id="03-tinh-ly-thuyet--quy-tac-ma-khach-mang-ly-cua-mon-phoi">Quy tắc mã "khách mang ly" của món phối</h3>
+<p>FABI ghi ly khách mang ly của món phối dạng <code>SSN02-TTC01-LK</code>, trong khi kế toán khai công thức cho <code>SSN02-LK</code>. Nếu mã dạng <code>&lt;A&gt;-&lt;B&gt;-LK</code> chưa có công thức, hệ thống dùng công thức của <code>&lt;A&gt;-LK</code> (<code>salesByProduct()</code>).</p>
+<h2 id="03-tinh-ly-thuyet--b-phan-theo-muc-ngot">(B) Phần theo mức ngọt</h2>
+<p>Món có tuỳ chọn độ ngọt (100%, 70%, 50%, 30%, 0%) có phần nguyên liệu thay đổi theo mức: đường, sữa đặc, syrup… Phần này <strong>không nằm trong <code>recipe_items</code></strong> mà ở bảng <code>recipe_sweetness_dosages</code>:</p>
+<div class="table"><table><thead><tr><th><code>source_product_code</code></th><th>Nguyên liệu</th><th><code>quantity</code></th></tr></thead><tbody><tr><td>TS01-100N</td><td>ĐƯỜNG CÁT</td><td>20 gr</td></tr><tr><td>TS01-70N</td><td>ĐƯỜNG CÁT</td><td>14 gr</td></tr><tr><td>TS01-50N</td><td>ĐƯỜNG CÁT</td><td>10 gr</td></tr></tbody></table></div>
+<p><em>(Số minh hoạ.)</em></p>
+<p><strong>Đếm số lượt chọn mỗi mức</strong> (<code>sweetnessSelections()</code>):</p>
+<ol><li>Mỗi dòng ghi chú "ĐƯỜNG ĐÁ" trên hoá đơn (<code>is_sweetness_note = true</code>, mã kiểu <code>TS01-70N</code>) là một lượt chọn mức đó.</li><li>Ly <strong>không có ghi chú</strong> được tính <strong>theo từng đơn</strong>: lấy số ly của món trong đơn trừ số ghi chú mức ngọt của món đó trong cùng đơn. Phần còn lại quy về <strong><code>-100N</code></strong>, nhưng chỉ khi món có khai mức <code>-100N</code>. Đây là cách kế toán lập báo cáo món (quyết định 08-10-2026). Phần này được tính bằng một câu SQL CTE trong code.</li></ol>
+<p>Rồi lấy <code>số lượt × lượng của mức</code> cộng vào nguyên liệu, cũng theo phiên bản hiệu lực ngày bán.</p>
+<blockquote class="note"><p>Nút <strong>"Chưa xác định"</strong> ở tab Định lượng (<code>GET measurement/unmatched-sweetness</code>) liệt kê các đơn thiếu ghi chú, tức những ly đang được "đoán" là 100N.</p>
+<p>Từ 09-12-2026, kế toán sửa được số trong bảng mức ngọt ngay trên web (<code>PUT measurement/recipes/sweetness-dosages</code>, <code>SweetnessDosageModal.tsx</code>).</p></blockquote>
+<h2 id="03-tinh-ly-thuyet--c-ly-test-noi-bo">(C) Ly test nội bộ</h2>
+<p>Ly pha thử được ghi ở trang <em>Ưu đãi nội bộ</em> (Office). Người lập khai thẳng nguyên liệu và lượng đã dùng. Lượng kế toán được <strong>chốt lúc tạo đơn</strong>, không tính lại khi công thức đổi.</p>
+<blockquote class="code"><p><strong>Trong code.</strong> Bảng <code>sales_item_test_ingredients</code> (Finance), nối với <code>sales_items</code> theo <code>sales_item_id</code>. Lượng này cộng vào nhóm <strong>NV uống</strong>. Lưu ý: phần này lọc chi nhánh bằng <code>branchCodeAliases()</code> trên <code>sales_items.branch_code</code> (mã FABI), không qua <code>dish_sales</code>.</p></blockquote>
+<h2 id="03-tinh-ly-thuyet--d-doi-gram-ra-dvt-kiem-ke">(D) Đổi gram ra ĐVT kiểm kê</h2>
+<p>Mỗi lần cộng gram, hàm chia luôn cho <code>recipeGramsPerUnit(ngày bán)</code>. Nhờ vậy nếu tỷ lệ quy đổi đổi giữa tháng thì mỗi ngày bán dùng đúng tỷ lệ của ngày đó.</p>
+<pre class="code"><code>Lý thuyết (ĐVT) = Σ theo ngày [ gram ngày đó ÷ tỷ lệ quy đổi ngày đó ]
+                + phần "đếm" (cộng thẳng)</code></pre>
+<p>Thiếu tỷ lệ ở <strong>bất kỳ ngày nào</strong> thì <code>missing_factor = true</code>, và <strong>toàn bộ</strong> phần gram của cả kỳ thành <code>null</code>. Phần "đếm" vẫn giữ (MEA-07).</p>
+<h2 id="03-tinh-ly-thuyet--ket-qua-tra-ra">Kết quả trả ra</h2>
+<p><code>theoreticalUsage()</code> trả về một collection theo <code>ingredient_id</code>:</p>
+<div class="table"><table><thead><tr><th>Khoá</th><th>Nghĩa</th><th>Hiện ở cột</th></tr></thead><tbody><tr><td><code>sold_recipe_qty</code></td><td>Tổng định lượng <strong>công thức</strong> của ly bán (đơn vị gốc)</td><td>Pha chế (bán)</td></tr><tr><td><code>internal_recipe_qty</code></td><td>Như trên cho NV uống + ly test</td><td>Pha chế (NV uống)</td></tr><tr><td><code>sold_converted</code>, <code>internal_converted</code></td><td>Đã đổi ra ĐVT. Cộng hai số này được <strong>Lý thuyết</strong></td><td>Lượng quy đổi (lý thuyết)</td></tr><tr><td><code>missing_factor</code></td><td>Có gram mà không đổi được</td><td>(không hiện, MEA-07)</td></tr></tbody></table></div>
+<p><code>compare()</code> sau đó:</p>
+<ul><li><strong>Hợp</strong> (union) nguyên liệu có Lý thuyết với nguyên liệu có dòng XNT, để nguyên liệu có kho mà không có bán vẫn hiện.</li><li><code>ratio = actual_usage_qty / lý thuyết</code> (chỉ khi lý thuyết &gt; 0, nếu không thì <code>null</code>).</li><li><code>usageStatus(ratio)</code> trả <code>normal</code> / <code>warning</code> / <code>critical</code> / <code>no_data</code>.</li><li>Gộp nhãn thay thế (<code>poolSubstituteGroups</code>).</li></ul>
+<h2 id="03-tinh-ly-thuyet--mon-bi-bo-qua">Món bị bỏ qua</h2>
+<ul><li>Dòng đánh dấu đơn sàn (<code>GRAB-ORDER</code>, <code>XANHSM-ORDER</code>, <code>SHOPEE-&lt;md5&gt;</code> chưa giải mã): không bao giờ được chiếu vào <code>dish_sales</code>.</li><li>Dòng combo/chương trình (<code>COMBO-…</code>, nhóm "chương trình"): là dòng đánh dấu, ly thật đã có dòng riêng. Không có công thức nên đóng góp 0, và bị loại khỏi cảnh báo "Món đã bán chưa có công thức" (<code>MeasurementChangeSetService</code>, quanh dòng 209).</li><li>Món được bấm <strong>"Không cần công thức"</strong> ở cảnh báo: lưu trong <code>measurement_settings.ignored_product_codes</code>, ẩn khỏi cảnh báo, vẫn đóng góp 0.</li></ul>
+<h2 id="03-tinh-ly-thuyet--danh-sach-hoa-don-drilldown-co-the-khong-cong-ra-dung-o">Danh sách hoá đơn ("drilldown") có thể không cộng ra đúng ô</h2>
+<p>Bấm ô <em>Pha chế</em> sẽ gọi <code>GET measurement/sales-drilldown</code>. Endpoint này <strong>viết lại</strong> logic lấy số ly theo cách riêng, chưa áp hai quy tắc <em>mức ngọt thiếu ghi chú → -100N</em> và <em><code>-LK</code> món phối</em>. Nên với các nguyên liệu đó, tổng danh sách có thể khác ô đã bấm (MEA-10). Khi sửa logic Lý thuyết, nhớ kiểm cả endpoint này.</p>
+<hr>
+<h3 id="03-tinh-ly-thuyet--tu-kiem-tra">Tự kiểm tra</h3>
+<ol><li>Đơn nội bộ gồm 1 ly <code>TS01-LK-70N</code>. Dùng công thức nào?</li><li>Một đơn có 3 ly <code>TS01</code> và 1 ghi chú <code>TS01-50N</code>. Có bao nhiêu lượt 100N, bao nhiêu lượt 50N?</li><li>Kế toán sửa công thức <code>TV01</code> từ 40 g thành 45 g, để trống "Áp dụng từ ngày". Lý thuyết kỳ 11 (chưa chốt) có đổi không?</li></ol>
+<details><summary>Đáp án</summary>
+<ol><li>NV uống: thuộc chương trình Nội bộ và mã có đoạn <code>-LK</code>.</li><li>1 lượt 50N, và 3 − 1 = <strong>2 lượt 100N</strong> (nếu <code>TS01</code> có khai mức -100N).</li><li><strong>Có.</strong> Để trống ngày là ghi đè phiên bản đang dùng, và Lý thuyết của mọi kỳ chưa chốt được tính lại ngay lần mở bảng sau (cache tối đa 30 giây).</li></ol>
+</details>
+<p>Đọc tiếp: <a href="#04-ky-xnt-huy-chot">04 — Kỳ, XNT, huỷ, chốt</a></p>
+</section>
+<section class="chapter">
+<h1 id="04-ky-xnt-huy-chot">4. Kỳ, bảng XNT, phiếu huỷ, chốt kỳ, phiên bản theo ngày</h1>
+<p>Chương 3 lo vế <strong>Lý thuyết</strong>. Chương này lo vế <strong>Thực SD</strong> và "khung thời gian" bao quanh nó.</p>
+<h2 id="04-ky-xnt-huy-chot--4-1-ky-kiem-ke">4.1. Kỳ kiểm kê</h2>
+<p><strong>Kỳ</strong> là khoảng giữa hai lần đếm kho của <strong>một chi nhánh</strong>. Mỗi chi nhánh có chuỗi kỳ riêng, nối đuôi nhau:</p>
+<pre class="code"><code>CN1:  [ 30/09 ── Kỳ 10 ── 31/10 ][ 31/10 ── Kỳ 11 ── 30/11 ][ 30/11 ── Kỳ 12 ── 31/12 ]
+                    đếm kho ▲                  đếm kho ▲                  đếm kho ▲</code></pre>
+<p>Hai kỳ liền nhau <strong>chạm nhau đúng một ngày</strong> (31/10 vừa là ngày kết thúc kỳ 10, vừa là ngày bắt đầu kỳ 11). Đây là thiết kế, không phải lỗi.</p>
+<blockquote class="code"><p><strong>Trong code.</strong> Bảng <code>inventory_periods</code>: <code>branch_code</code>, <code>name</code>, <code>start_date</code>, <code>end_date</code>, <code>status</code> (<code>open</code>/<code>closed</code>), <code>is_auto_opened</code>, <code>has_recorded_data</code>, <code>excluded_ingredient_ids</code> (mặt hàng bỏ đếm), <code>co_count_confirmed_at/_by_name</code>, <code>closed_at/_by_name</code>, <code>kiotviet_unmatched</code>, <code>usage_avg_ingredient_ids</code>.</p></blockquote>
+<a id="khoang-ngay-du-lieu"></a>
+<h3 id="04-ky-xnt-huy-chot--khoang-ngay-du-lieu">Khoảng ngày dữ liệu</h3>
+<p>Ngày 31/10 thuộc kỳ nào? Theo cách kế toán làm Excel: <strong>ngày đếm kho thuộc kỳ kết thúc ở ngày đó</strong>. Vì vậy:</p>
+<blockquote class="note"><p><strong>Khoảng ngày dữ liệu</strong> = từ <strong>ngày hôm sau</strong> ngày bắt đầu → tới <strong>hết</strong> ngày kết thúc. Quy tắc này chỉ áp khi có kỳ trước chạm vào. Không có (kỳ đầu tiên, hoặc có khoảng trống) thì tính từ chính ngày bắt đầu.</p></blockquote>
+<div class="table"><table><thead><tr><th>Kỳ</th><th>Bắt đầu → kết thúc</th><th>Dữ liệu bán / huỷ / nhập lấy từ</th></tr></thead><tbody><tr><td>Kỳ 10</td><td>30/09 → 31/10</td><td>01/10 → 31/10</td></tr><tr><td>Kỳ 11</td><td>31/10 → 30/11</td><td>01/11 → 30/11</td></tr></tbody></table></div>
+<blockquote class="code"><p><strong>Trong code.</strong> <code>InventoryPeriod::dataWindow()</code> (trả <code>[from, to]</code>, cache theo instance). API trả thêm hai trường <code>data_from</code> / <code>data_to</code>. Kỳ nào chứa một ngày cho trước: <code>InventoryPeriod::coveringDate($branch, $date)</code>. Nếu có kỳ chồng lấn, hàm ưu tiên kỳ bắt đầu muộn nhất (không có ràng buộc DB chống chồng kỳ, xem MEA-18).</p></blockquote>
+<h3 id="04-ky-xnt-huy-chot--ba-cach-mot-ky-duoc-tao">Ba cách một kỳ được tạo</h3>
+<div class="table"><table><thead><tr><th>Cách</th><th>Khi nào</th><th>Code</th></tr></thead><tbody><tr><td><strong>Tự mở</strong></td><td>23:30 ngày cuối tháng, cho mọi chi nhánh <strong>đã từng có kỳ</strong></td><td><code>measurement:auto-open-periods</code> (lịch ở <code>routes/console.php</code>)</td></tr><tr><td><strong>Kế toán tạo tay</strong></td><td>Chi nhánh mới, hoặc ngày đếm khác ngày cuối tháng</td><td><code>POST measurement/periods</code> → <code>InventoryController::storePeriod</code></td></tr><tr><td><del>Theo tháng dương lịch</del></td><td>Không màn hình nào gọi nữa</td><td><code>POST measurement/periods/monthly</code> vẫn còn ở Finance và trong <code>inventoryService.ts</code>. Đây là code chết</td></tr></tbody></table></div>
+<p>Khi kỳ mới được tạo, hệ thống <strong>kế thừa tồn đầu</strong> (<code>carryForwardOpeningBalancesFrom</code>):</p>
+<ol><li>Chép tồn cuối (SL nguyên, SL lẻ, phần BTP) của kỳ trước sang tồn đầu kỳ mới.</li><li>Chép số BTP tồn cuối (<code>SemiFinishedCountService::carryForward</code>).</li><li>Chép danh sách mặt hàng bỏ đếm, nếu kỳ mới chưa có.</li><li>Đặt Nhập = 0, Tồn cuối = 0.</li><li>Tính lại Huỷ từ các phiếu đã có.</li></ol>
+<blockquote class="warn"><p>⚠️ <strong>Chỉ chép MỘT LẦN, lúc tạo kỳ.</strong> Nếu sau đó tồn cuối kỳ trước bị sửa (ví dụ SM đếm bù), tồn đầu kỳ sau <strong>không tự cập nhật</strong>. Hệ quả hay gặp: kỳ trước chưa đếm (tồn cuối = 0), nên kỳ sau tồn đầu = 0, và Thực SD âm.</p></blockquote>
+<h3 id="04-ky-xnt-huy-chot--ky-moi-nhat-tren-bang-tong-hop">"Kỳ mới nhất" trên bảng tổng hợp</h3>
+<p>Các bảng nhiều chi nhánh (Tổng quan, XNT › Tổng hợp, So sánh › Tổng hợp) mặc định lấy <strong>kỳ mới nhất đã có dòng XNT</strong> (<code>InventoryPeriod::latestPopulated</code>). Kỳ tự mở có dòng ngay (do chép tồn đầu), nên <strong>từ 23:30 ngày cuối tháng các bảng tổng hợp nhảy sang kỳ vừa mở, chưa đếm</strong>, và gần như mọi dòng đỏ (MEA-09).</p>
+<h2 id="04-ky-xnt-huy-chot--4-2-bang-xnt-mot-dong-mot-nguyen-lieu-trong-mot-ky">4.2. Bảng XNT: một dòng = một nguyên liệu trong một kỳ</h2>
+<p>Bảng <code>inventory_movements</code>, <strong>unique <code>(period_id, ingredient_id)</code></strong>.</p>
+<div class="table"><table><thead><tr><th>Nhóm</th><th>Cột người nhập</th><th>Cột hệ thống tự tính</th></tr></thead><tbody><tr><td>Tồn đầu</td><td><code>opening_qty_whole</code> (SL nguyên), <code>opening_qty_loose_g</code> (SL lẻ, gram)</td><td><code>opening_qty_semi</code> (từ BTP), <code>opening_qty</code></td></tr><tr><td>Nhập</td><td><code>received_qty</code> (thường từ KiotViet), <code>received_value</code>, <code>unit_price</code></td><td></td></tr><tr><td>Huỷ</td><td>—</td><td><code>waste_qty</code> (từ phiếu huỷ)</td></tr><tr><td>Tồn cuối</td><td><code>closing_qty_whole</code>, <code>closing_qty_loose_g</code></td><td><code>closing_qty_semi</code>, <code>closing_qty</code></td></tr><tr><td>Kết quả</td><td>—</td><td><code>actual_usage_qty</code> (<strong>Thực SD</strong>), <code>has_data_issue</code> (= Thực SD &lt; 0)</td></tr></tbody></table></div>
+<p><strong>Bất biến quan trọng nhất của module:</strong> mọi lần <code>save()</code> một dòng đều chạy <code>InventoryMovement::recalculate()</code> (hook <code>saving</code>):</p>
+<pre class="code lang-php"><code>opening_qty = whole + loose_g ÷ looseGramsPerUnit(start_date) + semi
+closing_qty = whole + loose_g ÷ looseGramsPerUnit(end_date)   + semi
+actual_usage_qty = opening_qty + received_qty − closing_qty − waste_qty</code></pre>
+<p>Client <strong>không bao giờ</strong> gửi <code>actual_usage_qty</code> hay <code>waste_qty</code>. Nếu bạn ghi DB bằng <code>DB::table()-&gt;update()</code> hoặc <code>insert()</code> thì hook không chạy và các số suy ra sẽ sai. <strong>Luôn ghi qua model.</strong></p>
+<blockquote class="note"><p>Ô chưa đếm có giá trị <strong>0</strong>, giống hệt "đếm được 0". Hệ thống không phân biệt hai trường hợp này (MEA-25).</p></blockquote>
+<h3 id="04-ky-xnt-huy-chot--cac-duong-ghi-vao-xnt">Các đường ghi vào XNT</h3>
+<div class="table"><table><thead><tr><th>Đường</th><th>Ai</th><th>Ghi được</th><th>Code (Finance)</th></tr></thead><tbody><tr><td>Sửa từng ô trên web</td><td>Kế toán, SM</td><td>Tồn đầu, Nhập, Tồn cuối</td><td><code>storeMovement</code></td></tr><tr><td>App "Đồng kiểm kho"</td><td>SM</td><td><strong>Chỉ Tồn cuối</strong> + BTP tồn cuối</td><td>qua gate Office → <code>storeMovement</code>, <code>saveSemiFinishedCount</code></td></tr><tr><td>Nhập từ KiotViet</td><td>Kế toán, SM</td><td>Nhập + giá</td><td><code>importKiotViet</code></td></tr><tr><td>Nhập Excel kiểm kê</td><td>Kế toán, SM</td><td>Mọi cột theo mẫu xuất</td><td><code>importMovements</code>. ⚠️ cột thiếu sẽ bị ghi 0 (MEA-16)</td></tr><tr><td>Bảng BTP tồn</td><td>Kế toán, SM</td><td>Số BTP đầu/cuối</td><td><code>saveSemiFinishedCount</code></td></tr></tbody></table></div>
+<p>Mọi đường đều bị chặn khi kỳ đã chốt (<code>abort_if($period-&gt;isClosed(), 422, …)</code>), và mọi lần ghi đều có log trước → sau ở <code>measurement_movement_logs</code> (<code>MeasurementMovementLogger</code>). Log vẫn còn kể cả khi kỳ bị xoá.</p>
+<h3 id="04-ky-xnt-huy-chot--nhap-kiotviet-chi-tiet">Nhập KiotViet chi tiết</h3>
+<pre class="code"><code>Dòng file KiotViet (mã, tên, SL nhập, SL xuất, giá trị nhập, giá trị xuất)
+  ├─ mã đã đánh dấu "Bỏ qua"            → bỏ   (ingredient_kiotviet_codes.ingredient_id = NULL)
+  ├─ mã đã liên kết nguyên liệu         → dùng
+  ├─ tên (bỏ quy cách cuối) trùng tên NL → dùng, và TỰ GHI NHỚ mã cho lần sau
+  ├─ mã bắt đầu DC / NYP / VPP / DP     → bỏ   (dụng cụ, nhu yếu phẩm, văn phòng phẩm, đồng phục)
+  └─ không khớp                         → danh sách "Mã KiotViet chưa liên kết" (lưu ở period.kiotviet_unmatched)
+
+Nhập = SL nhập − SL xuất                (đổi theo quy cách nếu tên có "500GR", "1KG"… khác ĐVT)
+Đơn giá = (GT nhập − GT xuất) ÷ Nhập    (chỉ khi cả hai &gt; 0)</code></pre>
+<p>Nhập lại file thì <strong>ghi đè</strong> các nguyên liệu có trong file mới, nguyên liệu không có trong file <strong>giữ số cũ</strong>. Không có transaction bao cả file (MEA-R03). File sai chi nhánh vẫn được ghi, chỉ kèm cảnh báo (MEA-17).</p>
+<h2 id="04-ky-xnt-huy-chot--4-3-phieu-huy">4.3. Phiếu huỷ</h2>
+<pre class="code"><code>measurement_cancellations          (đầu phiếu: branch_code, cancel_date, canceller_name,
+                                    updated_by_name; mã phiếu hiển thị = id đệm 6 số)
+   └─ measurement_cancellation_items  (dòng: ingredient_id HOẶC semi_finished_product_id,
+                                       item_name, item_type, qty_decrease, unit, reason_id, reason)
+measurement_cancellation_revisions (lịch sử lập/sửa: before/after JSON)
+measurement_cancel_reasons         (danh mục lý do)</code></pre>
+<p><strong>Luồng tính Huỷ:</strong></p>
+<pre class="code"><code>lưu / sửa / xoá dòng huỷ
+   → MeasurementCancellationItemObserver
+   → MeasurementWasteCalculator::recomputeForDate(branch, cancel_date)
+   → InventoryPeriod::coveringDate()  ── không có kỳ? dừng (sẽ tính khi kỳ được tạo)
+   → recomputePeriod(period)          ── kỳ đã chốt? dừng
+        = cộng MỌI dòng huỷ trong dataWindow, quy về ĐVT, ghi vào waste_qty</code></pre>
+<p>Mỗi dòng huỷ kích hoạt tính lại <strong>cả kỳ</strong> (MEA-22, chậm nhưng đúng). Quy đổi từng dòng:</p>
+<div class="table"><table><thead><tr><th>Dòng huỷ ghi</th><th>Cách đổi</th></tr></thead><tbody><tr><td>Nguyên liệu, đơn vị khối lượng</td><td>gram ÷ tham chiếu lẻ của <strong>ngày huỷ</strong></td></tr><tr><td>Nguyên liệu, đơn vị khác</td><td>giữ nguyên số</td></tr><tr><td>Bán thành phẩm</td><td><code>expand()</code> theo thành phần</td></tr><tr><td>Không liên kết gì (dữ liệu cũ)</td><td><strong>bỏ</strong>, đếm vào checklist chốt kỳ</td></tr></tbody></table></div>
+<p>Chỉ tính cột "lượng huỷ" (giảm). Cột "điều chỉnh tăng" cũ đã bỏ từ 13-10-2026.</p>
+<p><strong>Ai được lập / sửa</strong> (kiểm ở <strong>Office</strong>, <code>MeasurementMobileAccessService</code>):</p>
+<div class="table"><table><thead><tr><th>Việc</th><th>Điều kiện</th></tr></thead><tbody><tr><td>Lập phiếu</td><td>quyền <code>measurement_mobile.cancel</code> + (<strong>ca thu ngân đúng ngày huỷ</strong> ở chi nhánh đó, hoặc là SM của chi nhánh). App luôn dùng ngày hôm nay</td></tr><tr><td>Sửa / xoá phiếu</td><td>SM của chi nhánh (<code>measurement_mobile.co_count</code>) hoặc <code>finance_measurement.manage</code> / admin. Thu ngân <strong>không</strong> sửa được, kể cả phiếu của mình</td></tr><tr><td>Chặn</td><td>Kỳ chứa ngày huỷ đã chốt thì trả 422 (Finance). Lập mới thì <strong>chưa</strong> chặn ngày tương lai hay ngày thuộc kỳ đã chốt trên web (MEA-02/03)</td></tr></tbody></table></div>
+<p>Xoá phiếu thì lịch sử sửa của phiếu <strong>mất theo</strong>, không có bản ghi "deleted".</p>
+<h2 id="04-ky-xnt-huy-chot--4-4-dong-kiem-va-xac-nhan">4.4. Đồng kiểm và xác nhận</h2>
+<p>SM bấm <strong>Xác nhận hoàn tất đồng kiểm</strong> (<code>POST …/co-count-confirm</code>), hệ thống ghi <code>co_count_confirmed_at/_by_name</code>.</p>
+<ul><li>App: khoá sửa (muốn sửa phải huỷ xác nhận).</li><li>Web: <strong>vẫn sửa được</strong>, có chủ ý để kế toán chỉnh. Chỉ hiện nhãn "SM đã xác nhận".</li></ul>
+<h2 id="04-ky-xnt-huy-chot--4-5-chot-ky-va-mo-lai">4.5. Chốt kỳ và mở lại</h2>
+<pre class="code"><code> Chốt (POST periods/{id}/close)                Mở lại (POST periods/{id}/reopen)
+ ─────────────────────────────                 ─────────────────────────────────
+ compare() một lần (ngoài transaction)         transaction:
+ transaction:                                    xoá snapshot
+   xoá snapshot cũ                               status = 'open'
+   insert measurement_period_snapshots
+   status = 'closed', closed_at, closed_by_name</code></pre>
+<p>Snapshot lưu mỗi nguyên liệu một dòng: tên/nhóm/ĐVT <strong>tại lúc chốt</strong>, Lý thuyết, Thực SD, tồn, huỷ, tỷ lệ, trạng thái, đơn giá, tiền huỷ, giá trị tồn, <code>margin_percent_at_close</code>.</p>
+<p>Khi đọc báo cáo, <code>MeasurementReportController::compareRespectingSnapshot()</code> chọn: kỳ <code>closed</code> thì đọc snapshot, kỳ <code>open</code> thì gọi <code>compare()</code> sống (cache 30 giây).</p>
+<p>Checklist trước khi chốt (<code>GET periods/{id}/close-checklist</code>) <strong>chỉ để tham khảo</strong>: vẫn có nút "Vẫn chốt kỳ". Hiện <strong>SM cũng thấy và bấm được</strong> Chốt / Mở lại / Xoá kỳ của chi nhánh mình (MEA-01, MEA-26). Quy ước vận hành: chỉ kế toán làm việc này.</p>
+<h2 id="04-ky-xnt-huy-chot--4-6-phien-ban-theo-ngay-ap-dung-tu-ngay">4.6. Phiên bản theo ngày ("Áp dụng từ ngày")</h2>
+<p><strong>Vấn đề:</strong> ngày 15/11, trà sữa giảm đường từ 20 g xuống 18 g. Nếu sửa thẳng thành 18 g, các ly bán <strong>trước</strong> 15/11 cũng bị tính 18 g.</p>
+<p><strong>Giải pháp:</strong> mỗi công thức và mỗi tỷ lệ quy đổi có nhiều <strong>phiên bản</strong>. Công thức lưu <code>effective_from</code> / <code>effective_to</code> ngay trên dòng <code>recipe_items</code>. Quy đổi lưu ở bảng riêng <code>ingredient_conversion_versions</code>, mỗi bản chỉ có <code>effective_from</code>; bản sau tự kết thúc bản trước.</p>
+<pre class="code"><code>TS01 – Đường:  [ từ đầu ─── 20 g ─── 14/11 ][ 15/11 ─── 18 g ─── nay ]
+                ly bán ngày 10/11 → 20 g      ly bán ngày 20/11 → 18 g</code></pre>
+<div class="table"><table><thead><tr><th>Có phiên bản</th><th>Không có phiên bản (sửa là áp ngay cho mọi kỳ mở)</th></tr></thead><tbody><tr><td><code>recipe_items</code>, <code>recipe_sweetness_dosages</code> (theo <strong>cả món</strong>)</td><td>KL / bao bì, tên, nhóm, ĐVT của nguyên liệu</td></tr><tr><td>Tham chiếu lẻ, tỷ lệ quy đổi (<code>ingredient_conversion_versions</code>, theo nguyên liệu)</td><td>Thành phần BTP</td></tr><tr><td></td><td>Ngưỡng cảnh báo (kỳ chốt lưu ngưỡng lúc chốt)</td></tr></tbody></table></div>
+<p><strong>Hai cách sửa</strong> (mọi form đều có ô "Áp dụng từ ngày"):</p>
+<div class="table"><table><thead><tr><th>Cách</th><th>Dùng khi</th><th>Điều xảy ra</th></tr></thead><tbody><tr><td><strong>Để trống ngày</strong></td><td>Sửa lỗi nhập liệu (số sai từ đầu)</td><td>Ghi đè phiên bản đang dùng. <strong>Mọi kỳ chưa chốt</strong> tính lại</td></tr><tr><td><strong>Chọn ngày X</strong></td><td>Thay đổi thật từ một ngày</td><td>Bản cũ kết thúc ngày X−1, bản mới bắt đầu ngày X</td></tr></tbody></table></div>
+<p>Ngày X <strong>không được</strong> rơi vào hoặc trước ngày kết thúc của <strong>kỳ đã chốt muộn nhất</strong> (của bất kỳ chi nhánh nào). Để trống ngày thì không kiểm điều này.</p>
+<blockquote class="code"><p><strong>Trong code.</strong> <code>RecipeVersionService</code> (công thức), <code>IngredientConversionVersions::setVersion()</code> và <code>forDate()</code> (quy đổi). Ba đường đổi công thức:</p>
+<ol><li><strong>Sửa trên giao diện</strong>: theo ô ngày. Đây là đường chuẩn.</li><li><strong>Nạp file Đo lường kế toán → duyệt</strong> (<code>MeasurementWorkbookParser</code> → <code>MeasurementChangeSetService</code>, bảng <code>measurement_change_sets</code> / <code>measurement_change_items</code>): bắt buộc chọn ngày khi duyệt.</li><li><strong>"Nhập Excel công thức – ghi thẳng"</strong> (<code>RecipeController::import</code>): <strong>bỏ qua phiên bản</strong>, ghi đè (MEA-15). Tránh dùng.</li></ol></blockquote>
+<h2 id="04-ky-xnt-huy-chot--4-7-tien">4.7. Tiền</h2>
+<p>Từ 10-11-2026, module tính thêm tiền:</p>
+<pre class="code"><code>Đơn giá kỳ = giá import KiotViet của chính kỳ
+           → không có: kỳ gần nhất trước đó cùng CN có giá
+           → không có: ingredients.last_unit_price (mọi CN)
+           → không có: "Chưa có giá"
+Tiền huỷ = lượng huỷ (ĐVT) × đơn giá        Giá trị tồn cuối = closing_qty × đơn giá</code></pre>
+<p><code>MeasurementPriceResolver</code> lo việc chọn giá. Các cột giá bị <code>$hidden</code> trên model và chỉ được <code>makeVisible</code> khi người gọi có quyền <code>finance_measurement.manage</code> (<code>MeasurementPriceVisibility</code>). Nghĩa là giá được giấu <strong>ngay từ Finance</strong>, không chỉ trên giao diện. SM thấy được tiền huỷ của chi nhánh mình.</p>
+<hr>
+<h3 id="04-ky-xnt-huy-chot--tu-kiem-tra">Tự kiểm tra</h3>
+<ol><li>Kỳ 12 của CN1 là 30/11 → 31/12. Phiếu huỷ ngày 30/11 thuộc kỳ nào?</li><li>Bạn viết một lệnh artisan sửa <code>closing_qty_loose_g</code> hàng loạt bằng <code>DB::table('inventory_movements')-&gt;update(...)</code>. Có vấn đề gì?</li><li>Kỳ 11 đã chốt. Kế toán đổi tỷ lệ quy đổi vải từ 300 thành 320 với ngày áp dụng 15/11. Chuyện gì xảy ra?</li></ol>
+<details><summary>Đáp án</summary>
+<ol><li><strong>Kỳ 11</strong>: ngày 30/11 là ngày đếm kho kết thúc kỳ 11. Kỳ 12 lấy dữ liệu từ 01/12.</li><li>Hook <code>saving</code> không chạy, nên <code>closing_qty</code> và <code>actual_usage_qty</code> không được tính lại, và số sai. Phải lặp qua model rồi <code>save()</code>.</li><li>Bị từ chối: 15/11 rơi vào kỳ đã chốt ("Ngày áp dụng phải sau ngày 30/11/2026 (kỳ đã chốt)").</li></ol>
+</details>
+<p>Đọc tiếp: <a href="#05-kien-truc-va-ban-do-code">05 — Kiến trúc và bản đồ code</a></p>
+</section>
+<section class="chapter">
+<h1 id="05-kien-truc-va-ban-do-code">5. Kiến trúc và bản đồ code</h1>
+<p>Chương này để bạn <strong>tìm đúng file trong 30 giây</strong>. Đường dẫn tính từ gốc của từng repo.</p>
+<h2 id="05-kien-truc-va-ban-do-code--5-1-mot-request-di-qua-nhung-dau">5.1. Một request đi qua những đâu</h2>
+<h3 id="05-kien-truc-va-ban-do-code--tu-web-ke-toan-sm">Từ web (kế toán, SM)</h3>
+<pre class="code"><code>Trình duyệt  /finance/measurement?tab=inventory
+  │  financeApi.post("/measurement/periods/42/movements", …)
+  ▼
+Office backend   POST /api/finance-api/measurement/periods/42/movements
+  │  FinanceProxyController::forward()
+  │    └─ authorizePath() → PageAccessService::canFinancePath(user, path, method)
+  │         path có khớp `finance_paths` của tab user được phép không? GET cần quyền "view", ghi cần "use"
+  │  FinanceClient::forward()  (gắn JWT Finance, đổi từ SSO token; ký riêng cho từng account)
+  ▼
+Finance backend  POST /api/measurement/periods/42/movements
+  │  middleware auth.sso   → xác thực JWT
+  │  middleware branch.scope (ScopeBranchAccess) → {period} có thuộc chi nhánh user được xem không? Không thì 403
+  │  InventoryController::storeMovement()
+  │    └─ authorizeBranchWrite() → kiểm quyền ghi theo chi nhánh lần nữa
+  ▼
+inventory_movements.save()  →  InventoryMovement::recalculate()  →  DB</code></pre>
+<h3 id="05-kien-truc-va-ban-do-code--tu-app-hoac-phieu-huy-thu-ngan-sm-qua-gate">Từ app hoặc phiếu huỷ (thu ngân, SM): qua "gate"</h3>
+<pre class="code"><code>App  POST /api/measurement-mobile/periods/42/movements
+  ▼
+Office  MeasurementMobileGateController
+  │  MeasurementMobileAccessService: có quyền measurement_mobile.co_count? là SM (shift.manage) của CN của kỳ 42?
+  │  FinanceClient::forward(..., ['gate' =&gt; true])   →  thêm header X-Office-Gate
+  ▼
+Finance  ScopeBranchAccess thấy X-Office-Gate  →  BỎ QUA kiểm phạm vi chi nhánh (Office đã kiểm theo ca)</code></pre>
+<p><strong>Vì sao cần gate?</strong> Thu ngân không có "phạm vi chi nhánh" trong Tài chính. Quyền của họ đến từ <strong>ca làm hôm nay</strong>, mà Finance thì không biết gì về ca. Nên Office kiểm ca rồi báo cho Finance "đã kiểm rồi, cho qua".</p>
+<p>Lập/sửa/xoá phiếu huỷ trên <strong>web</strong> cũng đi qua gate: Office đăng ký <code>POST|PUT|DELETE finance-api/measurement/cancellations…</code> → <code>MeasurementCancellationGateController</code> <strong>trước</strong> route catch-all <code>finance-api/{path}</code>. Thêm route gate mới thì phải đặt <strong>trên</strong> catch-all.</p>
+<blockquote class="warn"><p>⚠️ <code>X-Office-Gate</code> hiện là <code>hash_hmac('sha256', 'measurement-gate', sso_secret)</code>, một giá trị <strong>tĩnh</strong>: ai biết nó thì vượt được phạm vi chi nhánh (MEA-05 / BUG-079). Đừng nhân rộng cách này sang module khác.</p></blockquote>
+<h2 id="05-kien-truc-va-ban-do-code--5-2-repo-finance-bongtraoffice-finance-backend">5.2. Repo Finance (<code>BongTraOffice-Finance/backend</code>)</h2>
+<h3 id="05-kien-truc-va-ban-do-code--tinh-toan-doc-theo-thu-tu-nay">Tính toán (đọc theo thứ tự này)</h3>
+<div class="table"><table><thead><tr><th>File</th><th>Làm gì</th></tr></thead><tbody><tr><td><code>app/Services/MeasurementCalculationService.php</code></td><td><strong>Trái tim.</strong> <code>theoreticalUsage()</code>, <code>usageStatus()</code>, <code>compare()</code>, <code>poolSubstituteGroups()</code>, <code>closeAndSnapshot()</code>, <code>reopenPeriod()</code>. Docblock đầu class còn nói "chia <code>package_weight_g</code>": <strong>đã cũ</strong>, code thật dùng <code>recipeGramsPerUnit()</code></td></tr><tr><td><code>app/Models/InventoryMovement.php</code></td><td><code>recalculate()</code>: tồn đầu/cuối và Thực SD</td></tr><tr><td><code>app/Models/Ingredient.php</code></td><td>3 hàm quy đổi: <code>gramsPerInventoryUnit</code>, <code>looseGramsPerUnit</code>, <code>recipeGramsPerUnit</code></td></tr><tr><td><code>app/Models/InventoryPeriod.php</code></td><td><code>dataWindow()</code>, <code>coveringDate()</code>, <code>carryForwardOpeningBalancesFrom()</code>, <code>latestPopulated()</code></td></tr><tr><td><code>app/Services/MeasurementWasteCalculator.php</code></td><td>Phiếu huỷ → <code>waste_qty</code></td></tr><tr><td><code>app/Models/SemiFinishedProduct.php</code></td><td><code>expand()</code>: bung BTP</td></tr><tr><td><code>app/Services/DishSalesProjector.php</code></td><td><code>sales_items</code> → <code>dish_sales</code>, cờ <code>staff_recipe</code>, mức ngọt</td></tr></tbody></table></div>
+<h3 id="05-kien-truc-va-ban-do-code--phien-ban-duyet-thay-doi-gia">Phiên bản, duyệt thay đổi, giá</h3>
+<div class="table"><table><thead><tr><th>File</th><th>Làm gì</th></tr></thead><tbody><tr><td><code>app/Services/RecipeVersionService.php</code></td><td>Tách / ghi đè phiên bản công thức, chặn ngày rơi vào kỳ đã chốt</td></tr><tr><td><code>app/Services/IngredientConversionVersions.php</code></td><td><code>forDate()</code>, <code>setVersion()</code> cho tham chiếu lẻ / tỷ lệ quy đổi; tính lại các kỳ mở</td></tr><tr><td><code>app/Services/MeasurementWorkbookParser.php</code></td><td>Đọc file "ĐO LƯỜNG MM_YYYY.xlsx" của kế toán</td></tr><tr><td><code>app/Services/MeasurementChangeSetService.php</code></td><td>Lập / áp bộ thay đổi chờ duyệt; cảnh báo "món chưa có công thức"; checklist chốt kỳ</td></tr><tr><td><code>app/Services/MeasurementPriceResolver.php</code>, <code>app/Support/MeasurementPriceVisibility.php</code></td><td>Chọn đơn giá; ẩn/hiện giá theo quyền</td></tr><tr><td><code>app/Services/Parsers/KiotVietStockParser.php</code>, <code>IngredientKiotvietCodes.php</code></td><td>Đọc file KiotViet (.xls BIFF8), khớp mã/tên</td></tr><tr><td><code>app/Services/MeasurementCancellationService.php</code>, <code>MeasurementCancellationRelinker.php</code>, <code>MeasurementCancelReasonStats.php</code></td><td>Lập/sửa phiếu huỷ + revision; tự liên kết dòng huỷ mồ côi; thống kê lý do</td></tr><tr><td><code>app/Services/MeasurementMovementLogger.php</code></td><td>Log mọi lần sửa ô XNT</td></tr><tr><td><code>app/Services/InventorySheetService.php</code>, <code>SemiFinishedCountService.php</code></td><td>Dữ liệu phiếu kiểm kê / màn đồng kiểm; tồn BTP</td></tr><tr><td><code>app/Services/TestCupIngredientService.php</code>, <code>ConfigIngredientSync.php</code></td><td>Ly test; hàng bán thẳng</td></tr><tr><td><code>app/Observers/MeasurementCancellationItemObserver.php</code></td><td>Dòng huỷ đổi → tính lại Huỷ của kỳ</td></tr><tr><td><code>app/Http/Middleware/ScopeBranchAccess.php</code>, <code>app/Support/BranchScope.php</code></td><td>Kiểm phạm vi chi nhánh; nhận diện <code>X-Office-Gate</code></td></tr></tbody></table></div>
+<h3 id="05-kien-truc-va-ban-do-code--controller-app-http-controllers-api">Controller (<code>app/Http/Controllers/Api/</code>)</h3>
+<div class="table"><table><thead><tr><th>Controller</th><th>Phụ trách</th></tr></thead><tbody><tr><td><code>InventoryController</code> (787 dòng)</td><td>Kỳ (tạo/sửa/xoá/chốt/mở lại/xác nhận), XNT (ô, import Excel, import KiotViet, export), BTP tồn, phiếu kiểm kê, log</td></tr><tr><td><code>MeasurementReportController</code></td><td><code>compare</code> (cache 30 giây), <code>compare-all-branches</code> (nguồn của tab Tổng quan), <code>settings</code> (ngưỡng), drilldown hoá đơn, mức ngọt chưa xác định, thống kê lý do. <code>overview</code> là endpoint chết</td></tr><tr><td><code>RecipeController</code></td><td>Công thức, bảng mức ngọt, lịch sử phiên bản, import/export, SL bán theo chi nhánh</td></tr><tr><td><code>MeasurementChangeSetController</code></td><td>Bộ thay đổi chờ duyệt, cảnh báo, bỏ qua món, checklist chốt</td></tr><tr><td><code>ConfigController</code> (dùng chung)</td><td>CRUD <code>measurement/ingredients</code> (+ import/export, sync-config)</td></tr><tr><td><code>SemiFinishedProductController</code>, <code>MeasurementCancellationController</code>, <code>MeasurementCancelReasonController</code>, <code>KiotvietCodeController</code></td><td>Như tên</td></tr></tbody></table></div>
+<p>Toàn bộ route ở <code>routes/api.php</code>, khoảng <strong>dòng 286–364</strong>, prefix <code>/measurement</code>. Route export/import phải khai <strong>trước</strong> <code>apiResource</code>, nếu không route model binding <code>{ingredient}</code> sẽ "nuốt" mất.</p>
+<h3 id="05-kien-truc-va-ban-do-code--lenh-artisan">Lệnh artisan</h3>
+<div class="table"><table><thead><tr><th>Lệnh</th><th>Dùng khi</th></tr></thead><tbody><tr><td><code>measurement:auto-open-periods</code></td><td>Tự chạy 23:30 ngày cuối tháng. Chạy tay nếu lịch bị lỡ</td></tr><tr><td><code>measurement:rebuild-dish-sales --month=YYYY-MM [--branch=] [--sync-flags] [--dry-run]</code></td><td>Đổi quy tắc chiếu bán hàng, hoặc <code>dish_sales</code> lệch <code>sales_items</code></td></tr><tr><td><code>measurement:sync-config-ingredients</code></td><td>Tạo nguyên liệu cho hàng bán thẳng</td></tr><tr><td><code>measurement:seed-semi-finished [--dry-run]</code></td><td>Tạo BTP mặc định</td></tr><tr><td><code>measurement:collapse-sweetness-recipes [--dry-run]</code></td><td>Dọn công thức tách theo mức ngọt về món gốc + bảng mức ngọt</td></tr><tr><td><code>measurement:reconcile-excel --path=…</code></td><td>Đối soát số module với file ĐO LƯỜNG của kế toán</td></tr><tr><td><code>measurement:seed-real-excel</code>, <code>measurement:seed-snapshot</code>, <code>measurement:export-snapshot</code></td><td>Nạp dữ liệu lịch sử. <strong>Cẩn thận</strong> trên prod</td></tr></tbody></table></div>
+<h3 id="05-kien-truc-va-ban-do-code--test">Test</h3>
+<p>Chỉ có 5 file unit test: <code>tests/Unit/Measurement{Conversion,Versioning,CancellationDate,CancellationEdit,BranchScope}Test.php</code>. Lần review 09-12 chạy được 23 test, xanh. Chưa có test API, test tích hợp hay E2E (MEA-28).</p>
+<pre class="code lang-bash"><code>cd BongTraOffice-Finance/backend
+php vendor/bin/phpunit tests/Unit/MeasurementConversionTest.php   # hoặc --filter Measurement</code></pre>
+<h2 id="05-kien-truc-va-ban-do-code--5-3-repo-office-bongtraoffice-website">5.3. Repo Office (<code>BongTraOffice-Website</code>)</h2>
+<h3 id="05-kien-truc-va-ban-do-code--backend-cong-gac">Backend (cổng gác)</h3>
+<div class="table"><table><thead><tr><th>File</th><th>Làm gì</th></tr></thead><tbody><tr><td><code>backend/routes/api.php</code> (dòng ~207–278, 376)</td><td>Route gate huỷ, <code>measurement-mobile/*</code>, ảnh, in phiếu; catch-all <code>finance-api/{path}</code></td></tr><tr><td><code>backend/app/Http/Controllers/Api/FinanceProxyController.php</code></td><td>Proxy chung sang Finance, kiểm path theo tab</td></tr><tr><td><code>backend/app/Services/PageAccessService.php</code> + <code>backend/config/page_permissions.php</code></td><td>Tab nào được gọi path Finance nào</td></tr><tr><td><code>backend/app/Services/FinanceClient.php</code></td><td>Gọi Finance (JWT, header gate, circuit breaker). Measurement <strong>không</strong> bị Office cache</td></tr><tr><td><code>backend/app/Http/Controllers/Api/MeasurementCancellationGateController.php</code></td><td>Gate lập/sửa/xoá phiếu huỷ từ web</td></tr><tr><td><code>backend/app/Http/Controllers/Api/MeasurementMobileGateController.php</code></td><td>Mọi API của app: catalog, phiếu huỷ, đồng kiểm, xác nhận, log, in phiếu</td></tr><tr><td><code>backend/app/Services/MeasurementMobileAccessService.php</code></td><td><strong>Luật ai được làm gì</strong>: ca thu ngân, SM, 60 ngày gần đây</td></tr><tr><td><code>backend/app/Http/Controllers/Api/MeasurementPhotoController.php</code>, <code>Services/MeasurementPhotoService.php</code></td><td>Ảnh đồng kiểm / ảnh phiếu huỷ (lưu <strong>ở Office</strong>, bảng <code>measurement_photos</code>, trỏ tới id của Finance)</td></tr><tr><td><code>backend/resources/views/measurement/inventory_sheet_pdf.blade.php</code></td><td>PDF phiếu kiểm kê</td></tr></tbody></table></div>
+<h3 id="05-kien-truc-va-ban-do-code--web-frontend-src-pages-finance-measurement">Web (<code>frontend/src/pages/Finance/Measurement/</code>)</h3>
+<p><code>index.tsx</code> render 7 tab theo <code>?tab=</code>:</p>
+<div class="table"><table><thead><tr><th><code>?tab=</code></th><th>Thư mục</th><th>Page key (quyền)</th><th>Hook chính</th></tr></thead><tbody><tr><td><code>overview</code></td><td><code>Overview/</code></td><td><code>fin_meas_overview</code></td><td><code>useOverviewSummary</code></td></tr><tr><td><code>ingredients</code></td><td><code>Ingredients/</code> + <code>SemiFinished/</code></td><td><code>fin_meas_ingredients</code></td><td><code>useIngredients</code>, <code>useSemiFinished</code></td></tr><tr><td><code>recipes</code></td><td><code>Recipes/</code> (<code>isInternal=false</code>)</td><td><code>fin_meas_recipes</code></td><td><code>useRecipes</code></td></tr><tr><td><code>recipes-internal</code></td><td><code>Recipes/</code> (<code>isInternal</code>)</td><td><code>fin_meas_recipes_internal</code></td><td><code>useRecipes</code></td></tr><tr><td><code>cancellations</code></td><td><code>Cancellations/</code></td><td><code>fin_meas_cancellations</code></td><td><code>useCancellations</code>, <code>useCancellationForm</code></td></tr><tr><td><code>inventory</code></td><td><code>Inventory/</code></td><td><code>fin_meas_inventory</code></td><td><code>useInventory</code> (421 dòng, có race đổi kỳ MEA-24)</td></tr><tr><td><code>compare</code></td><td><code>Compare/</code></td><td><code>fin_meas_compare</code></td><td><code>useCompare</code></td></tr></tbody></table></div>
+<p>Dùng chung: <code>components/</code> (chọn chi nhánh/kỳ, bảng nhiều chi nhánh, drilldown hoá đơn, duyệt thay đổi, ngưỡng…), <code>hooks/</code>, <code>context/MeasurementAccessContext.tsx</code> (tab hiện tại có quyền "use" không).</p>
+<h3 id="05-kien-truc-va-ban-do-code--app-mobile-screens-measurement">App (<code>mobile/screens/Measurement/</code>)</h3>
+<div class="table"><table><thead><tr><th>Màn</th><th>File</th><th>Route trong <code>RootNavigator.tsx</code></th></tr></thead><tbody><tr><td>Kiểm kê hàng (hub)</td><td><code>screens/InventoryHubScreen.tsx</code></td><td><code>MeasurementHub</code></td></tr><tr><td>Báo / sửa phiếu huỷ</td><td><code>screens/CancellationCreateScreen.tsx</code></td><td></td></tr><tr><td>Lịch sử phiếu huỷ</td><td><code>screens/CancellationHistoryScreen.tsx</code></td><td></td></tr><tr><td>Đồng kiểm kho</td><td><code>screens/CoCountScreen.tsx</code></td><td><code>MeasurementCoCount</code></td></tr><tr><td>Lịch sử đồng kiểm, ảnh, phiếu kiểm kê</td><td><code>CoCountLogsScreen</code>, <code>PeriodPhotosScreen</code>, <code>InventorySheetScreen</code></td><td></td></tr><tr><td>Thẻ nhắc việc trên Lịch</td><td><code>mobile/screens/Attendance/components/MeasurementTaskCards.tsx</code></td><td></td></tr></tbody></table></div>
+<p>API của app: <code>services/measurementMobile.ts</code>, toàn bộ gọi <code>/measurement-mobile/*</code> và <code>/measurement-photos*</code> của Office. Đổi code JS của app thì phát hành bằng <strong>OTA</strong>; đổi code Office backend thì <strong>không cần OTA</strong>.</p>
+<h2 id="05-kien-truc-va-ban-do-code--5-4-phan-quyen-bang-tra">5.4. Phân quyền: bảng tra</h2>
+<p><strong>Tên slug cũ dễ gây nhầm:</strong> quyền tab không khớp tên tab.</p>
+<div class="table"><table><thead><tr><th>Tab</th><th>Page key</th><th>Ai mặc định được vào (<code>access_permissions</code>)</th><th>Slug cũ hiện ở cột phụ trên trang /roles</th></tr></thead><tbody><tr><td>Tổng quan</td><td><code>fin_meas_overview</code></td><td><code>finance_measurement.manage</code></td><td><code>finance_measurement.view/view_all/manage</code></td></tr><tr><td>Tham chiếu quy đổi</td><td><code>fin_meas_ingredients</code></td><td><code>finance_measurement.manage</code></td><td><code>finance_measurement.programs</code> (!)</td></tr><tr><td>Định lượng bán / NV uống</td><td><code>fin_meas_recipes(_internal)</code></td><td><code>finance_measurement.manage</code></td><td>—</td></tr><tr><td>Hủy</td><td><code>fin_meas_cancellations</code></td><td><code>.manage</code> <strong>hoặc <code>shift.manage</code></strong>, + thu ngân có ca hôm nay (chỉ xem)</td><td>—</td></tr><tr><td>XNT</td><td><code>fin_meas_inventory</code></td><td><code>.manage</code> <strong>hoặc <code>shift.manage</code></strong>, + thu ngân hôm nay (xem)</td><td><code>finance_measurement.tracking</code> (!)</td></tr><tr><td>So sánh</td><td><code>fin_meas_compare</code></td><td><code>.manage</code> <strong>hoặc <code>shift.manage</code></strong>, + thu ngân hôm nay (xem)</td><td><code>finance_measurement.config</code> (!)</td></tr><tr><td>App › Kiểm kê hàng</td><td><code>m_inventory</code></td><td>—</td><td><code>measurement_mobile.cancel</code>, <code>measurement_mobile.co_count</code></td></tr></tbody></table></div>
+<p>Mỗi page có hai mức: <code>view</code> (đọc) và <code>use</code> (ghi). Mức "use" của tab XNT là thứ khiến SM thấy nút Chốt kỳ (MEA-01).</p>
+<p>Thêm endpoint Finance mới cho một tab thì phải thêm path vào <code>finance_paths</code> của tab đó trong <code>page_permissions.php</code>. Nếu không, proxy trả 403 dù Finance có route. GET dùng chung nhiều tab thì đặt ở <code>finance_shared_reads</code>.</p>
+<h2 id="05-kien-truc-va-ban-do-code--5-5-bang-du-lieu-db-finance">5.5. Bảng dữ liệu (DB Finance)</h2>
+<pre class="code"><code>ingredients ──&lt; ingredient_conversion_versions        (quy đổi theo ngày)
+     │    └──&lt; ingredient_kiotviet_codes              (mã KiotViet; ingredient_id NULL = bỏ qua)
+     │
+     ├──&lt; recipe_items             (product_code, is_internal, effective_from/to)
+     ├──&lt; recipe_sweetness_dosages (source_product_code "TS01-70N", is_internal, effective_*)
+     ├──&lt; semi_finished_components &gt;── semi_finished_products
+     │
+     ├──&lt; inventory_movements &gt;── inventory_periods ──&lt; measurement_period_snapshots
+     │         (unique period+ingredient)    │       ──&lt; inventory_semi_finished_counts
+     │                                       └──&lt; measurement_movement_logs
+     │
+     └──&lt; measurement_cancellation_items &gt;── measurement_cancellations ──&lt; measurement_cancellation_revisions
+                    └── measurement_cancel_reasons
+
+dish_sales  (chiếu từ sales_items)     sales_item_test_ingredients (ly test)
+measurement_settings (ngưỡng %, ignored_product_codes)
+measurement_change_sets ──&lt; measurement_change_items (thay đổi chờ duyệt từ file kế toán)</code></pre>
+<p><strong>Ràng buộc DB còn thiếu</strong> (đừng giả định là có): không có unique / exclusion chống <strong>kỳ chồng lấn</strong> (MEA-18, MEA-R01/R02); không có unique chống <strong>phiếu huỷ trùng</strong> khi retry (không có idempotency key).</p>
+<p>DB <strong>Office</strong> chỉ giữ: <code>measurement_photos</code>, quyền, ca làm, chi nhánh của nhân viên.</p>
+<h2 id="05-kien-truc-va-ban-do-code--5-6-cache-vi-sao-sua-xong-ma-so-chua-doi">5.6. Cache: vì sao "sửa xong mà số chưa đổi"</h2>
+<div class="table"><table><thead><tr><th>Ở đâu</th><th>Key</th><th>TTL</th><th>Hệ quả</th></tr></thead><tbody><tr><td>Finance <code>compare</code> (cả <code>compare-all-branches</code>, dùng cho Tổng quan và các bảng Tổng hợp)</td><td><code>finance:measurement:compare:{periodId}</code></td><td>30 giây</td><td>Sửa ô XNT xong, cột Tỷ lệ có thể trễ tới 30 giây (MEA-12)</td></tr><tr><td>Finance <code>overview</code></td><td><code>finance:measurement:overview:{md5}</code></td><td>180 giây</td><td>Endpoint chết (MEA-29), web không gọi nữa</td></tr><tr><td>Office proxy</td><td>—</td><td>không cache measurement</td><td></td></tr></tbody></table></div>
+<p>Khi debug ở local mà thấy số "không đổi", hãy chờ hết TTL hoặc xoá cache Finance trước khi nghi code.</p>
+<h2 id="05-kien-truc-va-ban-do-code--5-7-ngay-dau-tien-tiep-quan">5.7. Ngày đầu tiên tiếp quản</h2>
+<ol><li>Chạy hệ thống ở local theo <code>local-dev/README.md</code> (web <code>http://localhost:2016</code>, Finance <code>:8020</code>). DB local là <strong>bản sao prod</strong>: chỉ xem số đếm / tổng hợp, <strong>không in dữ liệu dòng</strong> của Finance ra log, chat hay tài liệu.</li><li>Mở <code>/finance/measurement</code>, đi qua 7 tab theo đúng câu chuyện ở <a href="#01-mot-thang-cua-hop-vai">chương 1</a>.</li><li>Chạy 5 file test Measurement ở Finance.</li><li>Đọc <code>MeasurementCalculationService.php</code> từ trên xuống, đối chiếu với chương 3.</li><li>Đọc issue #168 (MEA-01…30) và <a href="#07-bay-va-loi-da-biet">chương 7</a> trước khi sửa bất kỳ chỗ nào.</li></ol>
+<hr>
+<h3 id="05-kien-truc-va-ban-do-code--tu-kiem-tra">Tự kiểm tra</h3>
+<ol><li>Bạn thêm endpoint <code>GET measurement/periods/{id}/readiness</code> ở Finance, gọi từ tab XNT. Web nhận 403. Thiếu gì?</li><li>Thu ngân báo huỷ trên web bị lỗi "không có quyền với chi nhánh này" từ Finance. Bạn nghi request đi đường nào?</li><li>Bạn sửa <code>MeasurementMobileGateController</code>. Có cần OTA app không?</li></ol>
+<details><summary>Đáp án</summary>
+<ol><li>Thêm path <code>measurement/periods/*/readiness</code> vào <code>finance_paths</code> của <code>fin_meas_inventory</code> (hoặc <code>finance_shared_reads</code>) trong <code>backend/config/page_permissions.php</code> của Office.</li><li>Có thể request không đi qua <code>MeasurementCancellationGateController</code> (route gate phải đứng <strong>trước</strong> catch-all), nên thiếu header <code>X-Office-Gate</code>, và Finance kiểm phạm vi chi nhánh của thu ngân.</li><li>Không. Đó là code backend Office, chỉ cần deploy Office.</li></ol>
+</details>
+<p>Đọc tiếp: <a href="#06-dieu-tra-mot-con-so">06 — Điều tra một con số</a></p>
+</section>
+<section class="chapter">
+<h1 id="06-dieu-tra-mot-con-so">6. Điều tra một con số: "Sao dòng này đỏ?"</h1>
+<p>Câu hỏi bạn sẽ nhận nhiều nhất khi tiếp quản là: <em>"Sao vải ở CN1 lại 105%?"</em> hoặc <em>"Sao tháng này đỏ hết?"</em>. Chương này là quy trình lần theo.</p>
+<p><strong>Nguyên tắc:</strong> tỷ lệ = Thực SD ÷ Lý thuyết. Mọi con số sai đều nằm ở <strong>một trong hai vế</strong>. Tách ra từng vế mà kiểm.</p>
+<h2 id="06-dieu-tra-mot-con-so--buoc-1-hoi-ba-cau-truoc-khi-mo-code">Bước 1 — Hỏi ba câu trước khi mở code</h2>
+<div class="table"><table><thead><tr><th>Câu hỏi</th><th>Nếu "có"</th></tr></thead><tbody><tr><td>Kỳ này <strong>SM đã đếm kho</strong> chưa? (nhãn "SM đã xác nhận", tiến độ "đã đếm x/y")</td><td>Chưa đếm thì tồn cuối = 0 và đỏ hàng loạt. <strong>Không phải lỗi</strong></td></tr><tr><td>Đang xem <strong>kỳ vừa tự mở</strong> (sau 23:30 ngày cuối tháng)?</td><td>Bảng tổng hợp đã nhảy sang kỳ mới chưa đếm (MEA-09). Chọn lại kỳ trước</td></tr><tr><td>Vừa sửa gì đó <strong>dưới 30 giây</strong> trước?</td><td>Cache (xem <a href="#05-kien-truc-va-ban-do-code">5.6</a>). Chờ rồi tải lại</td></tr></tbody></table></div>
+<h2 id="06-dieu-tra-mot-con-so--buoc-2-lech-mot-noi-hay-lech-moi-noi">Bước 2 — Lệch một nơi hay lệch mọi nơi?</h2>
+<p>Mở <strong>So sánh › Tổng hợp (tất cả CN)</strong>, tìm nguyên liệu đó:</p>
+<pre class="code"><code>Lệch CÙNG CHIỀU ở hầu hết chi nhánh?
+ ├─ Có  → nghi CHUẨN ĐO: tỷ lệ quy đổi pha chế, định lượng kế toán, đơn vị trong công thức
+ │        (lỗi chung, sửa ở tab Tham chiếu / Định lượng, có "Áp dụng từ ngày")
+ └─ Không, chỉ 1–2 CN → nghi DỮ LIỆU của CN đó: đếm kho, file KiotViet, phiếu huỷ, import bán</code></pre>
+<h2 id="06-dieu-tra-mot-con-so--buoc-3-bang-trieu-chung">Bước 3 — Bảng triệu chứng</h2>
+<h3 id="06-dieu-tra-mot-con-so--ty-le-qua-cao-105-thuc-sd-lon-hoac-ly-thuyet-nho">🔴 Tỷ lệ quá CAO (≥ 105%): Thực SD lớn hoặc Lý thuyết nhỏ</h3>
+<div class="table"><table><thead><tr><th>Nghi</th><th>Kiểm trên UI</th><th>Kiểm trong code / dữ liệu</th></tr></thead><tbody><tr><td>Thiếu ngày bán chưa import</td><td>Trang Tài chính › Import: đủ ngày trong khoảng dữ liệu chưa?</td><td>Đếm <code>dish_sales</code> theo <code>order_date</code> cho <code>branch_code_canonical</code> trong <code>dataWindow()</code></td></tr><tr><td>Món đã bán mà chưa có công thức</td><td>Thanh vàng "Món đã bán chưa có công thức"</td><td><code>MeasurementChangeSetService</code> (cảnh báo); <code>measurement_settings.ignored_product_codes</code> có đang giấu món không?</td></tr><tr><td>Tỷ lệ quy đổi pha chế <strong>quá lớn</strong></td><td>Tab Tham chiếu: cột Tỷ lệ QĐ</td><td><code>recipeGramsPerUnit(ngày)</code>: có phiên bản lạ trong <code>ingredient_conversion_versions</code> không?</td></tr><tr><td>Đơn vị lạ trong công thức (<code>kg</code>, <code>muỗng</code>…)</td><td>Mở công thức món, xem đơn vị ô Kế toán</td><td>MEA-08: đơn vị không thuộc <code>WEIGHT_UNITS</code> bị cộng thẳng</td></tr><tr><td>Hàng hỏng không báo huỷ</td><td>Tab Hủy, lọc CN + tháng</td><td><code>waste_qty</code> của dòng XNT</td></tr><tr><td>Tồn đầu bị kế thừa sai (quá cao)</td><td>Tab XNT, cột Tồn đầu; so với tồn cuối kỳ trước</td><td>Kế thừa chỉ chạy <strong>một lần</strong> lúc tạo kỳ</td></tr><tr><td>Nhập cộng dồn hai mã KiotViet cùng trỏ một nguyên liệu</td><td>Cột Nhập so với file</td><td><code>ingredient_kiotviet_codes</code> của nguyên liệu</td></tr><tr><td>Đếm nhầm đơn vị (đếm "bịch" khi ĐVT là kg)</td><td>Lịch sử đồng kiểm</td><td><code>measurement_movement_logs</code> của dòng</td></tr><tr><td>Nhãn thay thế dùng nhãn khác công thức</td><td>Có dòng "(gộp nhãn)" chưa?</td><td><code>ingredients.substitute_group</code></td></tr></tbody></table></div>
+<h3 id="06-dieu-tra-mot-con-so--ty-le-qua-thap-95-thuc-sd-nho-hoac-ly-thuyet-lon">🔴 Tỷ lệ quá THẤP (&lt; 95%): Thực SD nhỏ hoặc Lý thuyết lớn</h3>
+<div class="table"><table><thead><tr><th>Nghi</th><th>Kiểm trên UI</th><th>Kiểm trong code / dữ liệu</th></tr></thead><tbody><tr><td>Mã KiotViet chưa liên kết nên Nhập thiếu</td><td>Nút vàng "Mã KiotViet chưa liên kết (n)" ở XNT</td><td><code>inventory_periods.kiotviet_unmatched</code></td></tr><tr><td>Chưa import KiotViet</td><td>Cột Nhập = 0</td><td><code>received_qty</code></td></tr><tr><td>Tồn cuối đếm dư / tồn đầu = 0 do kỳ trước chưa đếm</td><td>Thực SD âm (ô đỏ)</td><td><code>has_data_issue</code>; kỳ trước có đếm chưa?</td></tr><tr><td>Báo huỷ <strong>khống</strong></td><td>Tổng quan › Tỷ lệ huỷ, thống kê theo lý do</td><td>Phiếu huỷ lớn bất thường</td></tr><tr><td>Định lượng công thức khai <strong>cao</strong> / tỷ lệ quy đổi quá <strong>nhỏ</strong></td><td>So nhiều CN: thấp đều?</td><td><code>recipe_items</code>, <code>ingredient_conversion_versions</code></td></tr><tr><td>Nhãn trong nhóm thay thế thiếu KL / bao bì</td><td></td><td><code>poolSubstituteGroups</code> dùng <code>?: 1.0</code></td></tr></tbody></table></div>
+<h3 id="06-dieu-tra-mot-con-so--chua-co-dl">⚪ "Chưa có DL"</h3>
+<div class="table"><table><thead><tr><th>Nghi</th><th>Kiểm</th></tr></thead><tbody><tr><td>Lý thuyết = 0: không món nào đã bán dùng nguyên liệu này</td><td>Đúng với hàng chậm bán. Nếu không đúng: thiếu công thức</td></tr><tr><td><strong>Thiếu số quy đổi</strong> (MEA-07)</td><td>Nguyên liệu không có tỷ lệ quy đổi pha chế, KL / bao bì, KL thực dùng, ĐVT ≠ kg, mà công thức ghi gram. <code>missing_factor = true</code></td></tr><tr><td>Chưa có dòng XNT</td><td>Nguyên liệu mới, chưa có trong kỳ</td></tr></tbody></table></div>
+<h3 id="06-dieu-tra-mot-con-so--thuc-sd-am">Thực SD âm</h3>
+<p>"Kho tăng mà không có nguồn". Hay gặp nhất: tồn đầu = 0 do kỳ trước chưa đếm; chưa import KiotViet; đếm nhầm đơn vị; phiếu huỷ khai sai đơn vị (500 gr thành 500 hộp).</p>
+<h2 id="06-dieu-tra-mot-con-so--buoc-4-mo-hoa-don">Bước 4 — Mở hoá đơn</h2>
+<p>Bấm ô <strong>Pha chế (bán)</strong> trên bảng So sánh để xem danh sách hoá đơn đóng góp vào Lý thuyết: mã đơn, ngày, kênh, mã món, định lượng, đóng góp.</p>
+<p>Nhớ: với nguyên liệu theo <strong>mức ngọt</strong> hoặc món <strong><code>-LK</code> phối</strong>, tổng danh sách <strong>có thể khác</strong> ô vừa bấm (MEA-10). Cột <em>Đóng góp</em> chưa quy về ĐVT kiểm kê.</p>
+<h2 id="06-dieu-tra-mot-con-so--buoc-5-tinh-tay-bang-tinker-o-local">Bước 5 — Tính tay bằng tinker (ở local)</h2>
+<p>Khi UI chưa đủ, tính lại đúng như code để biết vế nào lệch. Dữ liệu local là <strong>bản sao prod</strong>: chỉ xem con số tổng của một nguyên liệu, <strong>không dán kết quả ra ngoài</strong>.</p>
+<pre class="code lang-php"><code>// cd BongTraOffice-Finance/backend &amp;&amp; php artisan tinker
+use App\Models\{InventoryPeriod, InventoryMovement, Ingredient};
+use App\Services\MeasurementCalculationService;
+
+$p  = InventoryPeriod::find(PERIOD_ID);
+[$from, $to] = $p-&gt;dataWindow();                       // khoảng ngày thật sự được tính
+
+$calc = app(MeasurementCalculationService::class);
+$e = $calc-&gt;theoreticalUsage($p-&gt;branch_code, $from, $to)-&gt;get(INGREDIENT_ID);
+[$e['sold_converted'], $e['internal_converted'], $e['missing_factor']];   // vế Lý thuyết
+
+$m = InventoryMovement::where('period_id', $p-&gt;id)-&gt;where('ingredient_id', INGREDIENT_ID)-&gt;first();
+[$m-&gt;opening_qty, $m-&gt;received_qty, $m-&gt;closing_qty, $m-&gt;waste_qty, $m-&gt;actual_usage_qty];  // vế Thực SD
+
+$i = Ingredient::find(INGREDIENT_ID);
+[$i-&gt;recipeGramsPerUnit($to), $i-&gt;looseGramsPerUnit($to), $i-&gt;gramsPerInventoryUnit()];  // 3 số quy đổi</code></pre>
+<p>Kỳ đã chốt: so số trên với <code>measurement_period_snapshots</code> của kỳ. Khác nhau là bình thường nếu dữ liệu đã đổi sau khi chốt. Báo cáo đọc snapshot.</p>
+<h2 id="06-dieu-tra-mot-con-so--buoc-6-sua-dung-cho">Bước 6 — Sửa đúng chỗ</h2>
+<div class="table"><table><thead><tr><th>Nguyên nhân</th><th>Sửa ở</th><th>Lưu ý</th></tr></thead><tbody><tr><td>Số quy đổi / công thức sai <strong>từ đầu</strong></td><td>Tab Tham chiếu / Định lượng, <strong>để trống</strong> "Áp dụng từ ngày"</td><td>Mọi kỳ chưa chốt đổi số</td></tr><tr><td>Thay đổi thật <strong>từ một ngày</strong></td><td>Như trên, <strong>chọn ngày</strong></td><td>Không được rơi vào kỳ đã chốt</td></tr><tr><td>Tồn đầu sai do kỳ trước đếm bù</td><td>Sửa tay ô Tồn đầu kỳ sau ở tab XNT</td><td>Không tự cập nhật</td></tr><tr><td>Kỳ đã chốt mà số sai</td><td>Mở lại kỳ → sửa → chốt lại</td><td>Snapshot cũ bị xoá, không lưu bản cũ</td></tr></tbody></table></div>
+<hr>
+<h3 id="06-dieu-tra-mot-con-so--tu-kiem-tra">Tự kiểm tra</h3>
+<ol><li>Ống hút lệch +12% ở cả 5 chi nhánh. Bạn nghi gì trước?</li><li>Đầu tháng 12, CEO hỏi "sao Tổng quan đỏ hết?". Bạn trả lời gì?</li><li>Một nguyên liệu mới có công thức ghi gram nhưng hiện ⚪. Kiểm gì đầu tiên?</li></ol>
+<details><summary>Đáp án</summary>
+<ol><li>Chuẩn đo: định lượng trong công thức (có thể khai thiếu ống hút ở vài món) hoặc đơn vị. Không nghi cửa hàng trước.</li><li>Từ 23:30 ngày 30/11, Tổng quan mặc định lấy kỳ vừa tự mở, chưa đếm kho. Chọn lại kỳ tháng 11 cho từng chi nhánh.</li><li>Số quy đổi: tỷ lệ quy đổi pha chế, KL / bao bì đều trống, ĐVT không phải kg nên <code>missing_factor</code> (MEA-07).</li></ol>
+</details>
+<p>Đọc tiếp: <a href="#07-bay-va-loi-da-biet">07 — Bẫy và lỗi đã biết</a></p>
+</section>
+<section class="chapter">
+<h1 id="07-bay-va-loi-da-biet">7. Bẫy khi sửa code và lỗi đã biết</h1>
+<h2 id="07-bay-va-loi-da-biet--7-1-muoi-hai-cai-bay-khi-sua-code">7.1. Mười hai cái bẫy khi sửa code</h2>
+<p>Mỗi bẫy dưới đây đều có thể làm số sai <strong>mà không báo lỗi gì</strong>.</p>
+<div class="table"><table><thead><tr><th>#</th><th>Bẫy</th><th>Vì sao nguy hiểm</th><th>Cách tránh</th></tr></thead><tbody><tr><td>1</td><td><strong>Ghi <code>inventory_movements</code> không qua model</strong> (<code>DB::table()-&gt;update</code>, <code>insert</code>, <code>upsert</code> hàng loạt)</td><td>Hook <code>saving</code> không chạy, nên <code>opening_qty</code>/<code>closing_qty</code>/<code>actual_usage_qty</code> không được tính lại</td><td>Luôn <code>$movement-&gt;save()</code></td></tr><tr><td>2</td><td><strong>Hai danh sách đơn vị khối lượng</strong> khác nhau: công thức (<code>MeasurementCalculationService::WEIGHT_UNITS</code>, không có kg/l) và phiếu huỷ (<code>MeasurementWasteCalculator::GRAMS_PER_UNIT</code>, có kg/l)</td><td>Thêm đơn vị một bên mà quên bên kia thì cùng một chữ "kg" bị hiểu hai kiểu</td><td>Sửa cả hai, cộng với <code>mobile/…/utils/cancellationUnits.ts</code> (bản sao trên app)</td></tr><tr><td>3</td><td><strong>Quy tắc NV uống viết hai lần</strong>: <code>DishSalesProjector::isStaffLine()</code> (PHP) và <code>syncFlags()</code> (SQL)</td><td>Sửa một chỗ thì dữ liệu chiếu mới và cũ lệch nhau</td><td>Sửa cả hai, rồi chạy <code>measurement:rebuild-dish-sales --sync-flags --dry-run</code></td></tr><tr><td>4</td><td><strong>Drilldown hoá đơn có logic riêng</strong> (<code>MeasurementReportController::salesDrilldown</code>)</td><td>Sửa cách tính Lý thuyết mà không sửa drilldown thì danh sách hoá đơn càng lệch ô (MEA-10)</td><td>Khi đổi <code>theoreticalUsage()</code>, kiểm luôn drilldown</td></tr><tr><td>5</td><td><strong>Route gate phải đứng trước catch-all</strong> <code>finance-api/{path}</code> trong Office <code>routes/api.php</code></td><td>Đặt sau thì request đi proxy thường, thiếu <code>X-Office-Gate</code>, và thu ngân bị 403</td><td>Thêm route gate ngay dưới các route gate hiện có</td></tr><tr><td>6</td><td><strong>Endpoint Finance mới phải khai <code>finance_paths</code></strong> trong Office <code>config/page_permissions.php</code></td><td>Thiếu thì proxy trả 403</td><td>Thêm path vào đúng tab, hoặc <code>finance_shared_reads</code> nếu là GET dùng chung</td></tr><tr><td>7</td><td><strong>Ngày của kỳ dùng cast <code>date:Y-m-d</code></strong> (comment dài trong <code>InventoryPeriod</code>)</td><td>Đổi về <code>date</code> trơn thì JSON ra giờ UTC, và form sửa kỳ lùi một ngày thật trong DB</td><td>Đừng đổi cast; FE gửi chuỗi <code>YYYY-MM-DD</code></td></tr><tr><td>8</td><td><strong>Hệ số BTP do frontend tính</strong> (<code>SemiFinishedModal.tsx</code>), server chỉ lưu <code>qty_per_unit</code></td><td>Sửa công thức quy đổi BTP ở backend sẽ không có tác dụng với BTP đã lưu</td><td>Sửa ở FE, rồi lưu lại các BTP cần thiết</td></tr><tr><td>9</td><td><strong>Snapshot không lưu thông tin gộp nhãn</strong> (<code>substitute_group</code>, <code>merged_ingredients</code>)</td><td>Kỳ đã chốt hiện dòng gộp khác lúc chốt (MEA-11)</td><td>Nếu thêm cột hiển thị cho kỳ chốt, nhớ thêm vào snapshot</td></tr><tr><td>10</td><td><strong>Tài liệu cũ trong code</strong>: docblock đầu <code>MeasurementCalculationService</code> ("chia <code>package_weight_g</code>") và phần cuối <code>prompts/FEATURES/measurement.md</code></td><td>Mô tả cách tính v1, sai với code hiện tại (MEA-30)</td><td>Tin code + changelog. Sửa docblock khi chạm tới</td></tr><tr><td>11</td><td><strong>Không có idempotency / ràng buộc unique</strong> cho phiếu huỷ và kỳ</td><td>Retry do mạng chập chờn tạo phiếu trùng, huỷ bị cộng hai lần; tạo kỳ đồng thời ra kỳ trùng</td><td>Khi sửa luồng tạo, cân nhắc thêm unique hoặc khoá</td></tr><tr><td>12</td><td><strong>Import không có transaction bao cả file</strong> (<code>importMovements</code>, <code>importKiotViet</code>); chốt kỳ tính <code>compare()</code> <strong>ngoài</strong> transaction, không khoá dòng</td><td>Lỗi giữa chừng để lại dữ liệu dở; ghi XNT xen lúc chốt có thể chụp snapshot lệch (MEA-R03, R05)</td><td>Khi động tới, bọc <code>DB::transaction</code> và <code>lockForUpdate</code></td></tr></tbody></table></div>
+<p>Thêm ba điều cần biết:</p>
+<ul><li><code>closePeriod</code>, <code>reopenPeriod</code>, <code>storePeriod</code> ở Finance <strong>không</strong> gọi <code>authorizeBranchWrite()</code>, khác với các hàm ghi còn lại. Finance đang dựa vào proxy Office để chặn (MEA-06).</li><li><code>POST measurement/periods/monthly</code> và hàm <code>findOrCreateMonthlyPeriod</code> trong <code>inventoryService.ts</code> là <strong>code chết</strong>: không màn hình nào gọi.</li><li><code>GET measurement/overview</code> cũng là endpoint chết (MEA-29). Tab Tổng quan dùng <code>compare-all-branches</code>.</li></ul>
+<h2 id="07-bay-va-loi-da-biet--7-2-loi-da-biet-issue-168-ca-30-muc-con-mo-luc-14-12-2026">7.2. Lỗi đã biết (issue #168, cả 30 mục còn mở lúc 14-12-2026)</h2>
+<p>Chỉ liệt kê các lỗi <strong>ảnh hưởng tới số</strong> hoặc <strong>tới việc bạn sẽ sửa code</strong>. Danh sách đầy đủ nằm trong issue.</p>
+<h3 id="07-bay-va-loi-da-biet--muc-cao">Mức cao</h3>
+<div class="table"><table><thead><tr><th>Mã</th><th>Lỗi</th><th>Tránh tạm trong lúc chờ sửa</th></tr></thead><tbody><tr><td><strong>MEA-01</strong> / BUG-028</td><td>SM tự chốt / mở lại / xoá kỳ của chi nhánh mình (nút hiện cho người có quyền "use" tab XNT, MEA-26)</td><td>Quy ước: chỉ kế toán làm</td></tr><tr><td><strong>MEA-02</strong></td><td>Phiếu huỷ là kẽ hở hợp thức hoá hao hụt (không bắt ảnh, không duyệt)</td><td>Kế toán xem Tỷ lệ huỷ + lý do mỗi kỳ</td></tr><tr><td><strong>MEA-07</strong> / BUG-048</td><td>Thiếu số quy đổi thì nguyên liệu lặng lẽ thành ⚪</td><td>Định kỳ lọc nguyên liệu có công thức gram mà thiếu cả 3 số</td></tr><tr><td><strong>MEA-14</strong></td><td>Chưa kỳ nào được chốt đều đặn, nên mọi sửa "tại chỗ" làm đổi số mọi tháng</td><td>Chốt kỳ sau khi đã điều tra</td></tr><tr><td>P0 dữ liệu / BUG-043</td><td>Tồn đầu chỉ kế thừa một lần; kỳ trước thiếu đếm thì cả chuỗi sau sai</td><td>Sửa tay tồn đầu</td></tr></tbody></table></div>
+<h3 id="07-bay-va-loi-da-biet--muc-trung-binh">Mức trung bình</h3>
+<div class="table"><table><thead><tr><th>Mã</th><th>Lỗi</th></tr></thead><tbody><tr><td>MEA-03</td><td>Phiếu huỷ lập mới vào ngày thuộc kỳ đã chốt: không tính vào đâu</td></tr><tr><td>MEA-04 / BUG-085</td><td>Người không có quyền tab Định lượng vẫn đọc / xuất được công thức qua API</td></tr><tr><td>MEA-05 / BUG-079</td><td><code>X-Office-Gate</code> là HMAC tĩnh</td></tr><tr><td>MEA-08</td><td>Đơn vị <code>kg</code>, <code>l</code>, <code>muỗng</code>… trong công thức bị cộng thẳng như ĐVT</td></tr><tr><td>MEA-09</td><td>Kỳ vừa tự mở thành "kỳ mới nhất" trên bảng tổng hợp</td></tr><tr><td>MEA-10</td><td>Danh sách hoá đơn không cộng ra đúng ô Pha chế</td></tr><tr><td>MEA-11</td><td>Snapshot thiếu thông tin gộp nhãn</td></tr><tr><td>MEA-12</td><td>Tỷ lệ trễ tới 30 giây sau khi sửa ô (cache)</td></tr><tr><td>MEA-15</td><td>"Nhập Excel công thức" bỏ qua phiên bản</td></tr><tr><td>MEA-16</td><td>Nhập Excel XNT: cột thiếu thành 0; nhận cả cột "Xuất huỷ" từ file</td></tr><tr><td>MEA-17</td><td>File KiotViet sai chi nhánh / sai tháng vẫn được ghi</td></tr><tr><td>MEA-22</td><td>Mỗi dòng huỷ tính lại cả kỳ (chậm)</td></tr><tr><td>MEA-24 / BUG-044</td><td>Lưới XNT không chặn phản hồi cũ khi đổi kỳ nhanh, nên có thể ghi nhầm kỳ (<code>useInventory.ts</code>)</td></tr><tr><td>MEA-28</td><td>Test mỏng</td></tr></tbody></table></div>
+<h3 id="07-bay-va-loi-da-biet--muc-thap-thong-tin">Mức thấp / thông tin</h3>
+<p>MEA-06 (kiểm quyền kỳ không đồng nhất), MEA-13 (một ngưỡng ±5% cho mọi nguyên liệu), MEA-18 (không chặn kỳ chồng lấn), MEA-19 (checklist chốt chỉ tham khảo), MEA-20 (áp change-set đã bị thay), MEA-21 (phiếu huỷ nhận <code>branch_code</code> tuỳ ý), MEA-23 (hiệu năng), MEA-25 (ô 0 vs chưa đếm), MEA-26 (nút chốt cho SM), MEA-27 (đổi tên trang), MEA-29 (endpoint chết), MEA-30 (viết lại tài liệu feature).</p>
+<h2 id="07-bay-va-loi-da-biet--7-3-thu-tu-sua-goi-y-theo-ban-danh-gia-09-12">7.3. Thứ tự sửa gợi ý (theo bản đánh giá 09-12)</h2>
+<ol><li><strong>Cho biết dữ liệu đủ chưa trước khi đọc số</strong>: màn "sẵn sàng" theo chi nhánh/kỳ (đủ ngày bán, đã đếm, đã import KiotViet, đủ quy đổi, đủ công thức). Chặn chốt khi thiếu. Giải luôn MEA-07, MEA-09.</li><li><strong>Siết quyền chốt / mở / xoá kỳ</strong> (MEA-01, MEA-26, MEA-06).</li><li><strong>Sửa gate</strong>: ký request có thời hạn thay cho HMAC tĩnh (MEA-05).</li><li><strong>Sửa race lưới XNT</strong> (MEA-24).</li><li><strong>Thêm test</strong> cho chuỗi đầy đủ: bán → công thức → huỷ → đếm → so sánh → chốt (MEA-28).</li></ol>
+<hr>
+<h3 id="07-bay-va-loi-da-biet--tu-kiem-tra">Tự kiểm tra</h3>
+<ol><li>Bạn thêm đơn vị <code>lít</code> cho công thức. Cần sửa những file nào?</li><li>Vì sao không nên dùng <code>upsert</code> để import XNT nhanh hơn?</li></ol>
+<details><summary>Đáp án</summary>
+<ol><li><code>MeasurementCalculationService::WEIGHT_UNITS</code> và <code>toGrams()</code> (Finance). Kiểm lại <code>MeasurementWasteCalculator::GRAMS_PER_UNIT</code> và <code>cancellationUnits.ts</code> để ba nơi hiểu giống nhau. Thêm test.</li><li><code>upsert</code> không chạy hook <code>saving</code>, nên Thực SD và tồn quy đổi không được tính.</li></ol>
+</details>
+<p>Đọc tiếp: <a href="#08-tu-dien">08 — Từ điển</a></p>
+</section>
+<section class="chapter">
+<h1 id="08-tu-dien">8. Từ điển: chữ trên màn hình ↔ tên trong code</h1>
+<p>Sắp theo nhóm. Cột cuối là tên bảng / cột / hàm để bạn <code>grep</code>.</p>
+<h2 id="08-tu-dien--kho-va-ky">Kho và kỳ</h2>
+<div class="table"><table><thead><tr><th>Trên màn hình</th><th>Nghĩa</th><th>Trong code</th></tr></thead><tbody><tr><td>Nguyên liệu, mặt hàng</td><td>Thứ cửa hàng mua về và dùng hết</td><td><code>ingredients</code></td></tr><tr><td>Nhóm hàng</td><td>Nhóm để xếp trên bảng</td><td><code>ingredients.group_name</code></td></tr><tr><td>ĐVT, đơn vị kiểm kê</td><td>Đơn vị đếm kho (hộp, bịch, kg…)</td><td><code>ingredients.inventory_unit</code></td></tr><tr><td>Kỳ kiểm kê</td><td>Khoảng giữa hai lần đếm kho của một CN</td><td><code>inventory_periods</code></td></tr><tr><td>Khoảng ngày dữ liệu</td><td>Ngày có bán/huỷ/nhập được tính vào kỳ</td><td><code>InventoryPeriod::dataWindow()</code>, <code>data_from</code>/<code>data_to</code></td></tr><tr><td>Kỳ tự mở</td><td>Kỳ tạo lúc 23:30 cuối tháng</td><td><code>is_auto_opened</code>, lệnh <code>measurement:auto-open-periods</code></td></tr><tr><td>XNT</td><td>Xuất – Nhập – Tồn: bảng kho của kỳ</td><td><code>inventory_movements</code></td></tr><tr><td>Tồn đầu</td><td>Tồn lúc bắt đầu kỳ</td><td><code>opening_qty</code> (+ <code>_whole</code>, <code>_loose_g</code>, <code>_semi</code>)</td></tr><tr><td>Nhập</td><td>Mua thêm trong kỳ (KiotViet)</td><td><code>received_qty</code>, <code>received_value</code></td></tr><tr><td>Xuất huỷ</td><td>Bỏ đi có phiếu</td><td><code>waste_qty</code></td></tr><tr><td>Tồn cuối</td><td>Đếm thực tế cuối kỳ</td><td><code>closing_qty</code> (+ <code>_whole</code>, <code>_loose_g</code>, <code>_semi</code>)</td></tr><tr><td>Xuất thực SD, Thực SD</td><td>Lượng thật sự dùng</td><td><code>actual_usage_qty</code></td></tr><tr><td>SL nguyên / SL lẻ (gr)</td><td>Số đơn vị chưa mở / gram cân phần mở dở</td><td><code>*_qty_whole</code> / <code>*_qty_loose_g</code></td></tr><tr><td>Số âm (ô đỏ)</td><td>Thực SD &lt; 0</td><td><code>has_data_issue</code></td></tr><tr><td>Đồng kiểm</td><td>SM đếm kho cuối kỳ</td><td>quyền <code>measurement_mobile.co_count</code>; <code>CoCountScreen</code></td></tr><tr><td>Xác nhận hoàn tất đồng kiểm</td><td>SM báo đã đếm xong</td><td><code>co_count_confirmed_at</code>, <code>…_by_name</code></td></tr><tr><td>Mặt hàng cần đồng kiểm</td><td>Danh sách phải đếm</td><td><code>inventory_periods.excluded_ingredient_ids</code> (lưu danh sách <strong>bỏ</strong>)</td></tr><tr><td>Ngưng nhập hàng / Ngưng dùng</td><td>Ẩn khỏi đồng kiểm</td><td><code>is_purchasing = false</code> / <code>is_active = false</code></td></tr><tr><td>Chốt kỳ</td><td>Đóng băng số</td><td><code>status = 'closed'</code>, <code>closeAndSnapshot()</code></td></tr><tr><td>Số đóng băng, snapshot</td><td>Bản chụp lúc chốt</td><td><code>measurement_period_snapshots</code></td></tr><tr><td>Phiếu kiểm kê</td><td>Bản in danh sách đếm</td><td><code>InventorySheetService</code>, <code>inventory_sheet_pdf.blade.php</code></td></tr><tr><td>Lịch sử thay đổi</td><td>Log sửa ô XNT</td><td><code>measurement_movement_logs</code></td></tr></tbody></table></div>
+<h2 id="08-tu-dien--ban-hang-va-cong-thuc">Bán hàng và công thức</h2>
+<div class="table"><table><thead><tr><th>Trên màn hình</th><th>Nghĩa</th><th>Trong code</th></tr></thead><tbody><tr><td>FABI / IPOS</td><td>Máy bán hàng; nguồn số ly</td><td><code>sales_items</code> → <code>dish_sales</code></td></tr><tr><td>Mã món</td><td>Mã của món trên FABI</td><td><code>product_code</code></td></tr><tr><td>Định lượng, công thức</td><td>Nguyên liệu cho 1 ly</td><td><code>recipe_items</code></td></tr><tr><td>Định lượng công thức</td><td>Lượng theo cách pha (5 trái, 1 muỗng)</td><td><code>recipe_quantity</code>, <code>recipe_unit</code></td></tr><tr><td>Định lượng kế toán</td><td>Lượng <strong>dùng để tính</strong> (gram…). Trống thì dùng định lượng công thức</td><td><code>accounting_quantity</code>, <code>accounting_unit</code></td></tr><tr><td>Định lượng bán / NV uống</td><td>Hai bộ công thức của một món</td><td><code>recipe_items.is_internal</code> = false / true</td></tr><tr><td>Ly dùng công thức NV uống</td><td>Đơn nội bộ + (-LK / KHÁCH MANG LY / topping)</td><td><code>dish_sales.staff_recipe</code>, <code>DishSalesProjector::isStaffLine()</code></td></tr><tr><td>Đơn nội bộ</td><td>Đơn thuộc chương trình loại Nội bộ</td><td><code>sales_items.is_internal</code></td></tr><tr><td>Mức ngọt (-100N, -70N…)</td><td>Lựa chọn độ ngọt; hậu tố mã</td><td><code>recipe_sweetness_dosages.source_product_code</code>; <code>dish_sales.sweetness_suffix</code></td></tr><tr><td>Ghi chú "ĐƯỜNG ĐÁ"</td><td>Dòng hoá đơn cho biết mức ngọt</td><td><code>dish_sales.is_sweetness_note</code></td></tr><tr><td>Món chưa xác định độ ngọt</td><td>Ly không ghi chú, tính như 100N</td><td><code>GET measurement/unmatched-sweetness</code></td></tr><tr><td>Ly test</td><td>Ly pha thử, khai nguyên liệu trực tiếp</td><td><code>sales_item_test_ingredients</code></td></tr><tr><td>Món đã bán chưa có công thức</td><td>Cảnh báo vàng</td><td><code>MeasurementChangeSetService</code> (warnings)</td></tr><tr><td>Không cần công thức</td><td>Ẩn món khỏi cảnh báo</td><td><code>measurement_settings.ignored_product_codes</code></td></tr><tr><td>Áp dụng từ ngày, phiên bản</td><td>Ngày hiệu lực</td><td><code>effective_from</code>/<code>effective_to</code>; <code>RecipeVersionService</code></td></tr><tr><td>File Đo lường kế toán → Xem &amp; duyệt</td><td>Nạp Excel kế toán thành bộ thay đổi chờ duyệt</td><td><code>measurement_change_sets</code>, <code>MeasurementWorkbookParser</code></td></tr></tbody></table></div>
+<h2 id="08-tu-dien--quy-doi">Quy đổi</h2>
+<div class="table"><table><thead><tr><th>Trên màn hình</th><th>Nghĩa</th><th>Trong code</th></tr></thead><tbody><tr><td>KL / bao bì (gr)</td><td>Gram của 1 ĐVT theo bao bì</td><td><code>package_weight_g</code>, <code>gramsPerInventoryUnit()</code></td></tr><tr><td>KL thực dùng (gr)</td><td>Phần dùng được; dự phòng</td><td><code>actual_usable_weight_g</code></td></tr><tr><td>Tham chiếu lẻ (gr/ĐVT)</td><td>Gram <strong>cân được</strong> = 1 ĐVT (SL lẻ, huỷ)</td><td><code>loose_reference_g</code>, <code>looseGramsPerUnit($date)</code></td></tr><tr><td>Tỷ lệ QĐ, tỷ lệ quy đổi pha chế (gr/ĐVT)</td><td>Gram <strong>công thức</strong> = 1 ĐVT (Lý thuyết)</td><td><code>recipe_conversion_g</code>, <code>recipeGramsPerUnit($date)</code></td></tr><tr><td>(phiên bản quy đổi)</td><td>Hai số trên theo ngày</td><td><code>ingredient_conversion_versions</code></td></tr><tr><td>Bán thành phẩm, BTP</td><td>Cốt, trân châu nấu… tự làm</td><td><code>semi_finished_products</code>, <code>semi_finished_components.qty_per_unit</code>, <code>expand()</code></td></tr><tr><td>Có đếm tồn khi đồng kiểm</td><td>BTP có tồn qua kỳ</td><td><code>semi_finished_products.track_stock</code></td></tr><tr><td>Nhóm hàng thay thế, gộp nhãn</td><td>Nhiều nhãn dùng thay nhau</td><td><code>ingredients.substitute_group</code>, <code>poolSubstituteGroups()</code></td></tr><tr><td>Mã KiotViet</td><td>Mã hàng trong phần mềm mua hàng</td><td><code>ingredient_kiotviet_codes</code></td></tr><tr><td>Mã KiotViet chưa liên kết</td><td>Mã trong file không khớp nguyên liệu nào</td><td><code>inventory_periods.kiotviet_unmatched</code></td></tr><tr><td>Hàng bán thẳng</td><td>Bánh, quà… công thức 1:1</td><td><code>ConfigIngredientSync</code></td></tr></tbody></table></div>
+<h2 id="08-tu-dien--ket-qua">Kết quả</h2>
+<div class="table"><table><thead><tr><th>Trên màn hình</th><th>Nghĩa</th><th>Trong code</th></tr></thead><tbody><tr><td>Pha chế (bán) / (NV uống)</td><td>Tổng định lượng công thức, chưa quy đổi</td><td><code>sold_recipe_qty</code> / <code>internal_recipe_qty</code></td></tr><tr><td>Lượng quy đổi (lý thuyết), Định mức LT</td><td>Lý thuyết theo ĐVT</td><td><code>theoretical_converted</code> (= <code>sold_converted + internal_converted</code>)</td></tr><tr><td>Tỷ lệ (SD)</td><td>Thực SD ÷ Lý thuyết</td><td><code>ratio</code></td></tr><tr><td>Bình thường / Lệch nhẹ / Lệch nhiều / Chưa có DL</td><td>🟢 / 🟡 / 🔴 / ⚪</td><td><code>status</code>: <code>normal</code> / <code>warning</code> / <code>critical</code> / <code>no_data</code>; <code>usageStatus()</code></td></tr><tr><td>Ngưỡng cảnh báo, biên độ</td><td>Mặc định 5%</td><td><code>measurement_settings.deviation_margin_percent</code></td></tr><tr><td>Áp dụng so sánh</td><td>Tắt thì ẩn khỏi So sánh</td><td><code>ingredients.show_in_compare</code></td></tr><tr><td>Lệch (SL)</td><td>Lý thuyết − Thực SD, thay cho %</td><td><code>ingredients.deviation_by_quantity</code></td></tr><tr><td>Tỷ lệ tuân thủ</td><td>🟢 ÷ (🟢+🟡+🔴)</td><td>tính ở FE (<code>Overview/</code>)</td></tr><tr><td>Tỷ lệ huỷ</td><td>Huỷ ÷ (Tồn đầu + Nhập)</td><td>tính ở FE (<code>OverviewWasteTable</code>)</td></tr><tr><td>Tỷ lệ SD trung bình</td><td>TB cộng tỷ lệ của các nguyên liệu kế toán chọn</td><td><code>inventory_periods.usage_avg_ingredient_ids</code>, <code>utils/usageAverage.ts</code></td></tr><tr><td>Đơn giá nhập, GT tồn cuối, tiền huỷ</td><td>Tiền</td><td><code>unit_price</code>, <code>closing_value</code>, <code>waste_value</code>; <code>MeasurementPriceResolver</code></td></tr><tr><td>Danh sách hoá đơn</td><td>Drilldown ô Pha chế</td><td><code>GET measurement/sales-drilldown</code></td></tr></tbody></table></div>
+<h2 id="08-tu-dien--nguoi-va-quyen">Người và quyền</h2>
+<div class="table"><table><thead><tr><th>Trên màn hình</th><th>Nghĩa</th><th>Trong code</th></tr></thead><tbody><tr><td>SM, cửa hàng trưởng</td><td>Người quản lý ca của chi nhánh</td><td>quyền <code>shift.manage</code> + <code>authorized_branch_ids</code></td></tr><tr><td>Thu ngân trong ca</td><td>Có ca thu ngân đúng ngày</td><td><code>ShiftWindowHelper::cashierBranchIdsOnDate()</code></td></tr><tr><td>Quản lý đo lường</td><td>Kế toán phụ trách</td><td><code>finance_measurement.manage</code></td></tr><tr><td>Báo huỷ / Đồng kiểm (app)</td><td>Quyền app</td><td><code>measurement_mobile.cancel</code> / <code>measurement_mobile.co_count</code></td></tr><tr><td>Cổng gác, gate</td><td>Office kiểm quyền rồi chuyển sang Finance</td><td><code>MeasurementMobileGateController</code>, <code>MeasurementCancellationGateController</code>, header <code>X-Office-Gate</code></td></tr><tr><td>Phạm vi chi nhánh</td><td>CN user được xem trong Tài chính</td><td>Finance <code>BranchScope</code>, <code>ScopeBranchAccess</code></td></tr></tbody></table></div>
+<h2 id="08-tu-dien--viet-tat">Viết tắt</h2>
+<div class="table"><table><thead><tr><th>Viết tắt</th><th>Đầy đủ</th></tr></thead><tbody><tr><td>CN</td><td>Chi nhánh (<code>CN1</code>…<code>CN5</code>)</td></tr><tr><td>ĐVT</td><td>Đơn vị tính (ở đây: đơn vị kiểm kê)</td></tr><tr><td>XNT</td><td>Xuất – Nhập – Tồn</td></tr><tr><td>SD, TSD</td><td>Sử dụng, thực sử dụng</td></tr><tr><td>LT</td><td>Lý thuyết</td></tr><tr><td>BTP</td><td>Bán thành phẩm</td></tr><tr><td>NV</td><td>Nhân viên</td></tr><tr><td>SM</td><td>Store Manager, cửa hàng trưởng</td></tr><tr><td>QĐ</td><td>Quy đổi</td></tr><tr><td>-LK</td><td>Khách / nhân viên mang ly riêng</td></tr><tr><td>-100N, -70N…</td><td>Mức ngọt 100%, 70%…</td></tr><tr><td>MEA-xx</td><td>Mã lỗi trong issue <code>BongTraOffice-Website#168</code></td></tr></tbody></table></div>
+<p>Quay về: <a href="#gioi-thieu">README</a></p>
+</section>
+</main>
+<script>
+// Tô sáng mục lục theo phần đang đọc.
+const links = [...document.querySelectorAll("nav a")];
+const byId = new Map(links.map((a) => [a.getAttribute("href").slice(1), a]));
+const heads = [...document.querySelectorAll("h1[id], h2[id]")];
+const onScroll = () => {
+  let cur = heads[0];
+  for (const h of heads) { if (h.getBoundingClientRect().top < 120) cur = h; else break; }
+  links.forEach((a) => a.classList.remove("active"));
+  const a = byId.get(cur.id); if (a) a.classList.add("active");
+};
+document.addEventListener("scroll", onScroll, { passive: true }); onScroll();
+</script>
+</body>
+</html>
