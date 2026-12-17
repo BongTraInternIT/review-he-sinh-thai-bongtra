@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockup · Hiệu quả sử dụng Office</title>
+<style>
+:root{
+  color-scheme:light;
+  --bg:#f6f7f9;--surface:#ffffff;--surface-2:#f9fafb;--border:#e8eaee;--grid:#eef0f3;
+  --text:#191919;--text-2:#5f6670;--text-3:#8b929c;
+  --accent:#2370cd;--accent-soft:#e8f1fc;
+  --s-web:#257de0;--s-app:#f47230;--s-total:#7a828c;
+  --good:#0aac23;--warning:#fbb315;--serious:#f18a59;--critical:#dc3c3d;
+  --good-ink:#006c10;--warning-ink:#8a5a00;--serious-ink:#a3431a;--critical-ink:#b42324;
+  --seq-0:#f3f6fa;--seq-1:#cce3fd;--seq-2:#9dc8f7;--seq-3:#6aabf1;--seq-4:#338ced;--seq-5:#2370cd;--seq-6:#1757ac;--seq-7:#0e3d7e;
+  --shadow:0 1px 2px rgba(16,24,40,.05);
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    color-scheme:dark;
+    --bg:#111214;--surface:#191919;--surface-2:#202124;--border:#2c2e33;--grid:#26282c;
+    --text:#efefef;--text-2:#a9adb3;--text-3:#7d828a;
+    --accent:#519ced;--accent-soft:#16263a;
+    --s-web:#338ced;--s-app:#e76624;--s-total:#9c9c9c;
+    --good-ink:#4fd065;--warning-ink:#fbc244;--serious-ink:#f5a37c;--critical-ink:#f17070;
+    --seq-0:#202327;--seq-1:#0e3d7e;--seq-2:#0f4a96;--seq-3:#1757ac;--seq-4:#2370cd;--seq-5:#338ced;--seq-6:#6aabf1;--seq-7:#b6d5f8;
+  }
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1320px;margin:0 auto;padding:20px 20px 60px}
+.mock-banner{display:flex;gap:10px;align-items:center;background:var(--accent-soft);color:var(--text);border:1px solid var(--border);border-radius:10px;padding:10px 14px;font-size:13px;margin-bottom:16px}
+.mock-banner b{color:var(--accent)}
+h1{font-size:22px;margin:0 0 2px}
+.sub{color:var(--text-2);font-size:13px;margin:0}
+.toptabs{display:flex;gap:6px;flex-wrap:wrap;margin:16px 0;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:6px}
+.toptabs span{padding:8px 14px;border-radius:10px;font-size:12px;font-weight:700;color:var(--text-2)}
+.toptabs span.on{background:var(--accent);color:#fff}
+.toptabs span .new{font-size:10px;background:#fff;color:var(--accent);border-radius:6px;padding:1px 5px;margin-left:6px}
+.filters{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:10px;align-items:center;background:var(--bg);padding:10px 0 12px}
+.seg{display:inline-flex;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:3px}
+.seg button{border:0;background:transparent;color:var(--text-2);font:inherit;font-size:12px;font-weight:600;padding:6px 11px;border-radius:7px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--accent-soft);color:var(--accent)}
+select,input[type=search]{font:inherit;font-size:13px;color:var(--text);background:var(--surface);border:1px solid var(--border);border-radius:10px;height:36px;padding:0 10px}
+input[type=search]{width:260px;padding-left:12px}
+.flabel{font-size:12px;color:var(--text-3);margin-right:-4px}
+.spacer{flex:1}
+.btn{font:inherit;font-size:12px;font-weight:600;border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:10px;height:36px;padding:0 12px;cursor:pointer}
+.grid{display:grid;gap:16px}
+.g-kpi{grid-template-columns:repeat(6,minmax(0,1fr))}
+.g-2{grid-template-columns:minmax(0,1.65fr) minmax(0,1fr)}
+.g-2e{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (max-width:1100px){.g-kpi{grid-template-columns:repeat(3,1fr)}.g-2,.g-2e{grid-template-columns:1fr}}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:16px 18px;box-shadow:var(--shadow);min-width:0}
+.card h3{font-size:14px;margin:0}
+.card .hint{font-size:12px;color:var(--text-3);margin:2px 0 12px}
+.card-head{display:flex;align-items:flex-start;gap:10px;justify-content:space-between}
+.kpi .lbl{font-size:12px;color:var(--text-2);display:flex;gap:6px;align-items:center}
+.kpi .val{font-size:26px;font-weight:700;margin:6px 0 2px;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.kpi .val small{font-size:13px;font-weight:600;color:var(--text-3);margin-left:4px}
+.kpi .foot{font-size:12px;color:var(--text-3)}
+.delta{font-weight:700;font-size:12px}
+.delta.up{color:var(--good-ink)}.delta.down{color:var(--critical-ink)}.delta.flat{color:var(--text-3)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--text-2)}
+.legend i{display:inline-block;width:14px;height:3px;border-radius:2px;vertical-align:middle;margin-right:6px}
+.legend i.sq{width:10px;height:10px;border-radius:3px}
+svg text{fill:var(--text-3);font-size:11px;font-family:inherit}
+.axis line{stroke:var(--grid)}
+#tip{position:fixed;pointer-events:none;z-index:50;background:var(--surface);color:var(--text);border:1px solid var(--border);box-shadow:0 8px 24px rgba(0,0,0,.14);border-radius:10px;padding:8px 10px;font-size:12px;min-width:140px;opacity:0;transition:opacity .08s}
+#tip .t{font-weight:700;margin-bottom:4px}
+#tip .r{display:flex;justify-content:space-between;gap:14px;align-items:center}
+#tip .r i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px}
+#tip .r b{font-variant-numeric:tabular-nums}
+.hbar{display:grid;grid-template-columns:150px 1fr 96px;gap:10px;align-items:center;padding:5px 0;font-size:13px;cursor:default}
+.hbar .nm{color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hbar .track{height:14px;position:relative}
+.hbar .fill{position:absolute;left:0;top:0;bottom:0;background:var(--s-web);border-radius:0 4px 4px 0;min-width:2px}
+.hbar .fill.ghost{background:transparent;border:1px dashed var(--text-3);border-left:0;opacity:.6}
+.hbar .num{text-align:right;font-variant-numeric:tabular-nums;color:var(--text-2);font-size:12px}
+.hbar:hover .fill{filter:brightness(1.08)}
+.matrix{width:100%;table-layout:fixed;border-collapse:separate;border-spacing:2px;font-size:12px}
+.matrix th{font-weight:600;color:var(--text-2);text-align:center;padding:4px;font-size:11px}
+.matrix th.rowh{text-align:left;white-space:nowrap;color:var(--text);width:128px}
+#heat .matrix th.rowh{width:28px}
+.matrix td{height:34px;text-align:center;border-radius:4px;font-variant-numeric:tabular-nums;font-weight:600;cursor:default}
+.matrix td.z{color:var(--text-3);font-weight:400}
+.seqlegend{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--text-3);margin-top:8px}
+.seqlegend span.r{display:inline-flex;gap:2px}.seqlegend span.r i{width:18px;height:10px;border-radius:2px;display:inline-block}
+table.users{width:100%;border-collapse:collapse;font-size:13px}
+table.users th{position:sticky;top:0;background:var(--surface-2);text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--text-2);padding:9px 10px;border-bottom:1px solid var(--border);white-space:nowrap}
+table.users th button{all:unset;cursor:pointer;display:inline-flex;gap:4px;align-items:center}
+table.users th button:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:3px}
+table.users th .ar{opacity:.35;font-size:10px}
+table.users th[aria-sort="ascending"] .ar,table.users th[aria-sort="descending"] .ar{opacity:1;color:var(--accent)}
+table.users td{padding:8px 10px;border-bottom:1px solid var(--grid);vertical-align:middle;white-space:nowrap}
+table.users tbody tr{cursor:pointer}
+table.users tbody tr:hover{background:var(--surface-2)}
+.num{text-align:right;font-variant-numeric:tabular-nums}
+.who{display:flex;gap:10px;align-items:center}
+.av{width:32px;height:32px;border-radius:50%;background:var(--accent-soft);color:var(--accent);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0}
+.who .n{font-weight:600}.who .d{font-size:11px;color:var(--text-3)}
+.chip{display:inline-block;font-size:11px;padding:2px 7px;border-radius:6px;background:var(--surface-2);border:1px solid var(--border);color:var(--text-2);margin-right:3px}
+.status{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600}
+.status .dot{width:16px;height:16px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;color:#fff;font-size:10px;font-weight:800}
+.st-good{color:var(--good-ink)}.st-good .dot{background:var(--good)}
+.st-warning{color:var(--warning-ink)}.st-warning .dot{background:var(--warning);color:#3d2a00}
+.st-serious{color:var(--serious-ink)}.st-serious .dot{background:var(--serious)}
+.st-critical{color:var(--critical-ink)}.st-critical .dot{background:var(--critical)}
+.pager{display:flex;align-items:center;gap:8px;justify-content:flex-end;margin-top:10px;font-size:12px;color:var(--text-2)}
+.pager button{height:30px;min-width:30px;border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:8px;cursor:pointer}
+.pager button:disabled{opacity:.4;cursor:default}
+.chips-filter{display:flex;gap:6px;flex-wrap:wrap}
+.chips-filter button{font:inherit;font-size:12px;border:1px solid var(--border);background:var(--surface);color:var(--text-2);border-radius:999px;padding:4px 10px;cursor:pointer}
+.chips-filter button[aria-pressed="true"]{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
+.attn{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+@media (max-width:900px){.attn{grid-template-columns:1fr 1fr}}
+.attn button{all:unset;cursor:pointer;border:1px solid var(--border);border-radius:12px;padding:12px;display:block}
+.attn button:hover{background:var(--surface-2)}
+.attn .big{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums}
+.attn .t{font-size:12px;color:var(--text-2)}
+/* drawer */
+#drawer{position:fixed;top:0;right:0;bottom:0;width:min(520px,100vw);background:var(--surface);border-left:1px solid var(--border);box-shadow:-12px 0 40px rgba(0,0,0,.15);transform:translateX(105%);transition:transform .18s ease;z-index:40;overflow:auto;padding:20px}
+#drawer.open{transform:none}
+#scrim{position:fixed;inset:0;background:rgba(0,0,0,.25);opacity:0;pointer-events:none;transition:opacity .18s;z-index:39}
+#scrim.open{opacity:1;pointer-events:auto}
+.dgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:14px 0}
+.dgrid div{background:var(--surface-2);border-radius:10px;padding:10px}
+.dgrid b{display:block;font-size:18px;font-variant-numeric:tabular-nums}
+.dgrid span{font-size:11px;color:var(--text-3)}
+.cal{display:grid;grid-template-rows:repeat(7,12px);grid-auto-flow:column;grid-auto-columns:12px;gap:3px}
+.cal i{border-radius:3px;background:var(--seq-0)}
+.close{float:right}
+details.notes{margin-top:20px}
+details.notes summary{cursor:pointer;font-weight:700;font-size:14px;padding:6px 0}
+.notes h4{margin:16px 0 6px;font-size:13px}
+.notes ol,.notes ul{margin:4px 0;padding-left:20px;font-size:13px;color:var(--text-2)}
+.notes li{margin:4px 0}
+.notes code{font-size:12px;background:var(--surface-2);border:1px solid var(--border);border-radius:5px;padding:0 4px}
+.flow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:12px;margin:8px 0}
+.flow span.box{border:1px solid var(--border);background:var(--surface-2);border-radius:8px;padding:6px 10px}
+.flow span.arr{color:var(--text-3)}
+.tbl-small{border-collapse:collapse;font-size:12px;margin-top:8px;width:100%}
+.tbl-small td,.tbl-small th{border-bottom:1px solid var(--grid);padding:5px 8px;text-align:left}
+.tbl-small th{color:var(--text-2);font-weight:600}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="mock-banner">🧪 <span><b>Bản xem trước giao diện</b> — dữ liệu giả lập (94 tài khoản, tên hư cấu), không phải số liệu thật. Mọi bộ lọc, sort, tìm kiếm, hover và bấm vào nhân sự đều chạy được để cảm nhận luồng.</span></div>
+
+  <h1>Bảng điều khiển hệ thống</h1>
+  <p class="sub">Admin → Dashboard</p>
+  <div class="toptabs" aria-hidden="true">
+    <span>Tổng quan</span><span>Nhật ký hoạt động</span><span class="on">Hiệu quả sử dụng<span class="new">MỚI</span></span><span>Docker containers</span><span>Logs hệ thống</span>
+  </div>
+
+  <div class="filters" role="toolbar" aria-label="Bộ lọc">
+    <span class="flabel">Kỳ</span>
+    <div class="seg" id="fPeriod">
+      <button data-v="7">7 ngày</button><button data-v="30" aria-pressed="true">30 ngày</button><button data-v="90">90 ngày</button>
+    </div>
+    <span class="flabel">Bộ phận</span>
+    <select id="fDept" aria-label="Bộ phận"></select>
+    <span class="flabel">Nền tảng</span>
+    <div class="seg" id="fPlat">
+      <button data-v="all" aria-pressed="true">Tất cả</button><button data-v="web">Web</button><button data-v="app">App</button>
+    </div>
+    <span class="spacer"></span>
+    <span class="flabel" id="rangeLabel"></span>
+    <button class="btn" title="Xuất CSV theo bộ lọc hiện tại (mockup)">⬇ Xuất CSV</button>
+  </div>
+
+  <!-- KPI -->
+  <section class="grid g-kpi" id="kpis" aria-label="Chỉ số chính"></section>
+
+  <!-- Trend + heatmap -->
+  <section class="grid g-2" style="margin-top:16px">
+    <div class="card">
+      <div class="card-head">
+        <div><h3>Nhân sự hoạt động theo ngày</h3><p class="hint">Số người có ít nhất 1 phiên trong ngày, tách Web / App. Một người dùng cả hai được đếm ở cả hai đường.</p></div>
+        <div class="legend"><span><i style="background:var(--s-total)"></i>Tổng</span><span><i style="background:var(--s-app)"></i>App</span><span><i style="background:var(--s-web)"></i>Web</span></div>
+      </div>
+      <svg id="trend" viewBox="0 0 760 250" width="100%" role="img" aria-label="Biểu đồ nhân sự hoạt động theo ngày"></svg>
+      <details><summary style="font-size:12px;color:var(--text-3);cursor:pointer">Xem bảng số liệu</summary><div id="trendTable" style="max-height:200px;overflow:auto"></div></details>
+    </div>
+    <div class="card">
+      <h3>Giờ cao điểm truy cập</h3>
+      <p class="hint">Số phiên theo thứ × giờ trong kỳ. Giúp biết khi nào nhân sự thực sự mở app (để chọn giờ gửi thông báo, bảo trì).</p>
+      <div id="heat"></div>
+    </div>
+  </section>
+
+  <!-- Attention -->
+  <section class="card" style="margin-top:16px">
+    <div class="card-head"><div><h3>Cần chú ý</h3><p class="hint">Bấm vào ô để lọc bảng nhân sự bên dưới.</p></div></div>
+    <div class="attn" id="attn"></div>
+  </section>
+
+  <!-- Dept + matrix -->
+  <section class="grid g-2e" style="margin-top:16px">
+    <div class="card">
+      <h3>Tỷ lệ phủ theo bộ phận</h3>
+      <p class="hint">% tài khoản trong bộ phận có hoạt động trong kỳ. Nét đứt = cùng kỳ trước.</p>
+      <div id="deptBars"></div>
+    </div>
+    <div class="card">
+      <h3>Bộ phận × Service</h3>
+      <p class="hint">% nhân sự của bộ phận đã dùng service đó trong kỳ.</p>
+      <div style="overflow-x:auto"><table class="matrix" id="matrix"></table></div>
+      <div class="seqlegend">0% <span class="r" id="seqKey"></span> 100%</div>
+    </div>
+  </section>
+
+  <!-- Features -->
+  <section class="card" style="margin-top:16px">
+    <div class="card-head">
+      <div><h3>Tính năng được dùng nhiều nhất</h3><p class="hint">Số nhân sự dùng tính năng trong kỳ · thay đổi so với kỳ trước. Xếp hạng theo số người, không theo số thao tác (tránh 1 người spam làm lệch).</p></div>
+      <div class="seg" id="fFeatMetric"><button data-v="users" aria-pressed="true">Số người</button><button data-v="acts">Số thao tác</button></div>
+    </div>
+    <div id="feats" class="grid g-2e" style="gap:4px 32px"></div>
+  </section>
+
+  <!-- Users table -->
+  <section class="card" style="margin-top:16px">
+    <div class="card-head" style="flex-wrap:wrap">
+      <div><h3>Theo nhân sự</h3><p class="hint">Bấm tiêu đề cột để sắp xếp · tìm không dấu được (gõ “nguyen” ra “Nguyễn”) · bấm 1 dòng để xem chi tiết.</p></div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+        <div class="chips-filter" id="fStatus"></div>
+        <input type="search" id="q" placeholder="Tìm tên, bộ phận, tính năng…" aria-label="Tìm nhân sự">
+      </div>
+    </div>
+    <div style="overflow-x:auto;max-height:620px">
+      <table class="users" id="users"></table>
+    </div>
+    <div class="pager" id="pager"></div>
+  </section>
+
+  <details class="notes card" style="margin-top:20px">
+    <summary>Ghi chú triển khai: nguồn dữ liệu, bảng mới, lỗi tab Nhật ký hiện tại</summary>
+    <h4>Luồng dữ liệu đề xuất</h4>
+    <div class="flow">
+      <span class="box">Request API có đăng nhập</span><span class="arr">→</span>
+      <span class="box">Middleware <code>UpdateLastActive</code> (đã có)</span><span class="arr">→</span>
+      <span class="box">+ Ghi nhận khu vực tính năng từ route (Redis INCR)</span><span class="arr">→</span>
+      <span class="box">Scheduler 5 phút đổ vào <code>usage_daily</code></span><span class="arr">→</span>
+      <span class="box">API <code>/admin/analytics/usage</code> (cache 5 phút)</span><span class="arr">→</span>
+      <span class="box">Tab “Hiệu quả sử dụng”</span>
+    </div>
+    <table class="tbl-small">
+      <tr><th>Chart</th><th>Nguồn</th><th>Có sẵn?</th></tr>
+      <tr><td>Nhân sự hoạt động/ngày, Web/App, giờ cao điểm, thời lượng phiên</td><td><code>user_sessions</code> (platform, started_at, duration)</td><td>Có — cần kiểm tra prod còn đủ lịch sử</td></tr>
+      <tr><td>Lần cuối truy cập, OS</td><td><code>accounts.last_active_at</code>, <code>app_os</code></td><td>Có</td></tr>
+      <tr><td>Bộ phận, chi nhánh, tổng tài khoản</td><td><code>employees → jobs → branch/department</code></td><td>Có</td></tr>
+      <tr><td>Thao tác ghi theo service</td><td><code>activity_logs</code> + service vệ tinh</td><td>Có nhưng chỉ giữ 30 ngày → cần rollup</td></tr>
+      <tr><td>Tính năng được <i>xem</i> (không chỉ ghi), ma trận Bộ phận × Service</td><td><b>Mới:</b> <code>usage_daily(account_id, date, platform, area, requests, writes)</code></td><td>Chưa — cần thêm</td></tr>
+    </table>
+    <h4>Lỗi tìm thấy ở tab “Nhật ký hoạt động” (đọc code nhánh dev + DB local)</h4>
+    <ol>
+      <li><b>Không sort được:</b> không cột nào bật <code>sortable</code>, backend cũng không nhận tham số sort — luôn cố định “mới nhất trước”.</li>
+      <li><b>Tìm không dấu không ra:</b> dùng <code>ILIKE</code> nên “nguyen” → 0 kết quả, “Nguyễn” → có.</li>
+      <li><b>Tìm theo tên nghiệp vụ không ra:</b> mô tả lưu tên class tiếng Anh (“Cập nhật Attendance…”), nên “chấm công” gần như không khớp; hành động lưu <code>update/create/delete</code> nên gõ “cập nhật”, “xoá” không khớp nhãn đang hiển thị.</li>
+      <li><b>Tìm chậm:</b> <code>details</code> là kiểu <code>json</code>, không index → quét toàn bảng (~270 ms/43k dòng ở local) cho mỗi lần gõ, rồi gọi tuần tự 6 service vệ tinh với cùng từ khoá.</li>
+      <li><b>Lọc ngày không dùng index:</b> <code>whereDate(created_at)</code> bỏ qua index <code>created_at</code>.</li>
+      <li><b>Phân trang sâu:</b> tối đa 1.000 dòng ghép; trang vượt mốc này trả trang rỗng dù “Tổng” vẫn lớn.</li>
+      <li><b>Nút đặt lại bộ lọc</b> xoá cả service khi vào từ link <code>?service=loyalty_customer</code>.</li>
+    </ol>
+  </details>
+</div>
+
+<div id="tip" role="status" aria-live="polite"></div>
+<div id="scrim"></div>
+<aside id="drawer" aria-label="Chi tiết nhân sự"></aside>
+
+<script>
+// ---------- seeded synthetic data ----------
+function rng(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const R=rng(17122026);
+const pick=a=>a[Math.floor(R()*a.length)];
+const DAYS=180, TODAY=new Date(2026,11,17);
+const dayDate=d=>{const x=new Date(TODAY);x.setDate(x.getDate()-(DAYS-1-d));return x};
+const fmtD=x=>String(x.getDate()).padStart(2,'0')+'/'+String(x.getMonth()+1).padStart(2,'0');
+
+const SERVICES={office:'Office',union:'Công đoàn',finance:'Finance',marketing:'Marketing',loyalty_merchant:'Loyalty Merchant',competency:'Competency'};
+const FEATS={att:['Chấm công','office'],shift:['Đăng ký ca','office'],leave:['Nghỉ phép','office'],perk:['Ưu đãi nội bộ','office'],payroll:['Bảng lương','office'],notif:['Thông báo','office'],task:['Công việc cá nhân','office'],approve:['Phê duyệt','office'],recruit:['Tuyển dụng','office'],hr:['Hồ sơ nhân sự','office'],settings:['Cấu hình hệ thống','office'],report:['Báo cáo tổng quan','office'],union:['Công đoàn','union'],finance:['Kho & công thức','finance'],cancel:['Phiếu huỷ','finance'],marketing:['Chiến dịch Marketing','marketing'],loyalty:['Loyalty Merchant','loyalty_merchant'],competency:['Đánh giá năng lực','competency']};
+const DEPTS=[
+ {k:'store',name:'Nhân viên cửa hàng',n:48,app:.93,rate:.32,wk:false,mins:[2,8],hours:[[6,9],[13,15],[21,23]],feats:{att:10,shift:7,perk:5,leave:1.5,notif:4,payroll:1.5,task:.6,union:1.5}},
+ {k:'sm',name:'Quản lý cửa hàng',n:10,app:.7,rate:.85,wk:false,mins:[4,15],hours:[[7,11],[14,18],[21,23]],feats:{att:8,shift:9,approve:6,leave:3,cancel:5,notif:3,payroll:1,task:3,loyalty:2,union:1}},
+ {k:'hr',name:'Nhân sự (HR)',n:6,app:.25,rate:.9,wk:true,mins:[10,40],hours:[[8,12],[13,18]],feats:{recruit:8,hr:9,leave:6,payroll:6,att:5,approve:5,notif:3,union:2}},
+ {k:'acc',name:'Kế toán',n:6,app:.15,rate:.85,wk:true,mins:[10,45],hours:[[8,12],[13,18]],feats:{finance:10,payroll:5,approve:5,att:2,cancel:3}},
+ {k:'mkt',name:'Marketing',n:5,app:.3,rate:.55,wk:true,mins:[6,25],hours:[[9,12],[14,18]],feats:{marketing:8,loyalty:5,notif:3,task:3,att:2}},
+ {k:'train',name:'Đào tạo & QA',n:4,app:.4,rate:.6,wk:true,mins:[6,25],hours:[[8,12],[14,17]],feats:{competency:9,task:3,att:2,notif:2}},
+ {k:'wh',name:'Kho & Sản xuất',n:8,app:.6,rate:.3,wk:false,mins:[3,12],hours:[[6,10],[14,16]],feats:{finance:6,cancel:4,att:6,shift:3,perk:2}},
+ {k:'it',name:'IT',n:4,app:.35,rate:.95,wk:false,mins:[10,60],hours:[[8,12],[13,19],[21,23]],feats:{settings:8,task:3,att:2,loyalty:3,finance:2,approve:1}},
+ {k:'bod',name:'Ban giám đốc',n:3,app:.6,rate:.5,wk:false,mins:[3,12],hours:[[7,9],[20,23]],feats:{approve:9,report:6,notif:2}},
+];
+const HO=['Nguyễn','Trần','Lê','Phạm','Hoàng','Huỳnh','Phan','Vũ','Võ','Đặng','Bùi','Đỗ','Hồ','Ngô','Dương','Lý'];
+const DEM=['Thị','Văn','Minh','Ngọc','Thanh','Hoài','Gia','Bảo','Khánh','Phương','Đức','Quỳnh','Hữu','Mỹ'];
+const TEN=['An','Bình','Châu','Dung','Giang','Hà','Hạnh','Hiếu','Hoa','Huy','Khoa','Lan','Linh','Long','Mai','My','Nam','Nhi','Oanh','Phúc','Quân','Sơn','Tâm','Thảo','Thư','Trang','Trí','Tú','Uyên','Vy','Yến','Đạt','Ánh','Duy','Hằng','Kiên'];
+const usedNames=new Set();
+function wpick(w){const ks=Object.keys(w);let s=ks.reduce((a,k)=>a+w[k],0),r=R()*s;for(const k of ks){r-=w[k];if(r<=0)return k}return ks[0]}
+
+const users=[];let uid=0;
+DEPTS.forEach(dp=>{for(let i=0;i<dp.n;i++){
+  let nm;do{nm=pick(HO)+' '+pick(DEM)+' '+pick(TEN)}while(usedNames.has(nm));usedNames.add(nm);
+  const u={id:uid++,name:nm,dept:dp.k,dp,rate:Math.min(.97,dp.rate*(.35+R()*1.05)),app:Math.min(1,Math.max(0,dp.app+(R()-.5)*.3)),start:0,stop:DAYS-1,never:false};
+  const roll=R();
+  if(roll<.07)u.never=true; else if(roll<.24)u.stop=DAYS-1-(15+Math.floor(R()*70)); else if(roll<.3)u.start=DAYS-1-(8+Math.floor(R()*50));
+  if(dp.k==='store'||dp.k==='wh'){const r2=R();if(r2<.3)u.only='att';else if(r2<.42)u.app=0}
+  users.push(u)}});
+
+const recs=[]; // one per user-day
+users.forEach(u=>{if(u.never)return;
+  for(let d=u.start;d<=u.stop;d++){
+    const dow=(dayDate(d).getDay()+6)%7; // 0=T2
+    let f=.85+.3*d/DAYS; if(u.dp.wk){if(dow===6)f*=.08;else if(dow===5)f*=.35}
+    if(R()>u.rate*f)continue;
+    const nS=1+Math.floor(R()*(u.dp.k==='store'?2.4:3.2));
+    const sess=[];for(let s=0;s<nS;s++){const rg=pick(u.dp.hours);sess.push({p:R()<u.app?'app':'web',h:rg[0]+Math.floor(R()*(rg[1]-rg[0])),m:u.dp.mins[0]+R()*(u.dp.mins[1]-u.dp.mins[0])})}
+    const nf=u.only?1:1+Math.floor(R()*3),feats={};for(let i=0;i<nf;i++){const k=u.only||wpick(u.dp.feats);feats[k]=(feats[k]||0)+1+Math.floor(R()*6)}
+    recs.push({u:u.id,d,dow,sess,feats});
+  }});
+users.forEach(u=>{u.last=-1});recs.forEach(r=>{if(r.d>users[r.u].last)users[r.u].last=r.d});
+
+// ---------- state ----------
+const S={P:30,dept:'all',plat:'all',featMetric:'users',sort:{k:'days',dir:'desc'},q:'',status:'all',page:1};
+const norm=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/đ/g,'d').replace(/Đ/g,'D').toLowerCase();
+
+function inScope(u){return S.dept==='all'||u.dept===S.dept}
+function sessOf(r){return S.plat==='all'?r.sess:r.sess.filter(s=>s.p===S.plat)}
+
+function aggregate(from,to){
+  const scopeUsers=users.filter(inScope);
+  const per=new Map(); // uid -> stats
+  const daily=[];for(let d=from;d<=to;d++)daily.push({d,all:new Set(),web:new Set(),app:new Set()});
+  const heat=Array.from({length:7},()=>Array(24).fill(0));
+  const featU={},featA={},svcU={};
+  for(const r of recs){if(r.d<from||r.d>to)continue;const u=users[r.u];if(!inScope(u))continue;
+    const ss=sessOf(r);if(!ss.length)continue;
+    const st=per.get(r.u)||{days:0,sess:0,mins:0,acts:0,feats:{},svcs:new Set(),plat:{web:0,app:0},byDay:new Set()};
+    st.days++;st.sess+=ss.length;st.byDay.add(r.d);
+    const day=daily[r.d-from];day.all.add(r.u);
+    for(const s of ss){st.mins+=s.m;st.plat[s.p]++;day[s.p].add(r.u);heat[r.dow][s.h]++}
+    const share=ss.length/r.sess.length;
+    for(const k in r.feats){const a=Math.max(1,Math.round(r.feats[k]*share));st.acts+=a;st.feats[k]=(st.feats[k]||0)+a;st.svcs.add(FEATS[k][1]);
+      (featU[k]=featU[k]||new Set()).add(r.u);featA[k]=(featA[k]||0)+a;(svcU[FEATS[k][1]]=svcU[FEATS[k][1]]||new Set()).add(r.u)}
+    per.set(r.u,st)}
+  let sess=0,mins=0,acts=0,ud=0;per.forEach(s=>{sess+=s.sess;mins+=s.mins;acts+=s.acts;ud+=s.days});
+  const dau=daily.reduce((a,x)=>a+x.all.size,0)/daily.length;
+  return {scopeUsers,per,daily,heat,featU,featA,svcU,active:per.size,dau,sess,mins,acts,ud};
+}
+function statusOf(u){
+  if(u.last<0)return['critical','Chưa đăng nhập','!'];
+  if(DAYS-1-u.last>14)return['serious','Ngủ đông','z'];
+  let n=0;for(const r of recs)if(r.u===u.id&&r.d>DAYS-31)n++;
+  return n>=12?['good','Thường xuyên','✓']:['warning','Thỉnh thoảng','~'];
+}
+users.forEach(u=>{u.status=statusOf(u)});
+
+// ---------- helpers ----------
+const $=s=>document.querySelector(s);
+const tip=$('#tip');
+function showTip(e,html){tip.innerHTML=html;tip.style.opacity=1;const w=tip.offsetWidth,h=tip.offsetHeight;let x=e.clientX+14,y=e.clientY+14;if(x+w>innerWidth-8)x=e.clientX-w-14;if(y+h>innerHeight-8)y=e.clientY-h-14;tip.style.left=x+'px';tip.style.top=y+'px'}
+function hideTip(){tip.style.opacity=0}
+const pct=(a,b)=>b?Math.round(a/b*100):0;
+const nf=n=>n.toLocaleString('vi-VN');
+function delta(cur,prev,unit='%'){if(!prev)return'<span class="delta flat">—</span>';const ch=(cur-prev)/prev*100;const c=Math.abs(ch)<1?'flat':ch>0?'up':'down';const ar=c==='up'?'▲':c==='down'?'▼':'■';return`<span class="delta ${c}">${ar} ${Math.abs(ch).toFixed(0)}%</span>`}
+const SEQ=['--seq-1','--seq-2','--seq-3','--seq-4','--seq-5','--seq-6','--seq-7'];
+const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+function seqColor(t){if(t<=0)return css('--seq-0');const i=Math.min(SEQ.length-1,Math.floor(t*SEQ.length));return css(SEQ[i])}
+function seqInk(t){return t>.55?'#fff':'var(--text)'}
+function svgEl(t,a){const e=document.createElementNS('http://www.w3.org/2000/svg',t);for(const k in a)e.setAttribute(k,a[k]);return e}
+
+// ---------- renderers ----------
+function render(){
+  const to=DAYS-1,from=DAYS-S.P,pf=DAYS-2*S.P,pt=DAYS-S.P-1;
+  const A=aggregate(from,to),B=aggregate(pf,pt);
+  $('#rangeLabel').textContent=`${fmtD(dayDate(from))} – ${fmtD(dayDate(to))}/2026 · so với ${fmtD(dayDate(pf))} – ${fmtD(dayDate(pt))}`;
+  renderKpis(A,B);renderTrend(A);renderHeat(A);renderAttn(A);renderDept(A,B);renderMatrix(A);renderFeats(A,B);renderUsers(A);
+}
+
+function renderKpis(A,B){
+  const total=A.scopeUsers.length;
+  const dorm=A.scopeUsers.filter(u=>u.status[0]==='serious'||u.status[0]==='critical').length;
+  const k=[
+    ['Nhân sự hoạt động',`${A.active}<small>/ ${total}</small>`,delta(A.active,B.active),`Phủ ${pct(A.active,total)}% tài khoản`],
+    ['Hoạt động TB mỗi ngày',A.dau.toFixed(1),delta(A.dau,B.dau),'người/ngày (DAU)'],
+    ['Độ gắn bó',`${A.active?Math.round(A.dau/A.active*100):0}<small>%</small>`,delta(A.active?A.dau/A.active:0,B.active?B.dau/B.active:0),'DAU ÷ người hoạt động trong kỳ'],
+    ['Thời lượng TB/phiên',`${A.sess?(A.mins/A.sess).toFixed(1):0}<small>phút</small>`,delta(A.sess?A.mins/A.sess:0,B.sess?B.mins/B.sess:0),`${nf(A.sess)} phiên trong kỳ`],
+    ['Thao tác / người / ngày',(A.ud?A.acts/A.ud:0).toFixed(1),delta(A.ud?A.acts/A.ud:0,B.ud?B.acts/B.ud:0),`${nf(A.acts)} thao tác ghi`],
+    ['Cần kích hoạt lại',`${dorm}<small>người</small>`,'',`Ngủ đông >14 ngày hoặc chưa từng vào`],
+  ];
+  $('#kpis').innerHTML=k.map(([l,v,dl,f])=>`<div class="card kpi"><div class="lbl">${l}</div><div class="val">${v}</div><div class="foot">${dl} ${dl?'· ':''}${f}</div></div>`).join('');
+}
+
+function renderTrend(A){
+  const svg=$('#trend');svg.innerHTML='';
+  const W=760,H=250,m={l:34,r:12,t:10,b:26},iw=W-m.l-m.r,ih=H-m.t-m.b;
+  const D=A.daily,n=D.length,max=Math.max(4,...D.map(x=>x.all.size));
+  const ymax=Math.ceil(max/5)*5;
+  const x=i=>m.l+(n===1?iw/2:i*iw/(n-1)),y=v=>m.t+ih-v/ymax*ih;
+  const g=svgEl('g',{class:'axis'});
+  for(let i=0;i<=5;i++){const v=ymax*i/5;g.appendChild(svgEl('line',{x1:m.l,x2:W-m.r,y1:y(v),y2:y(v)}));const t=svgEl('text',{x:m.l-6,y:y(v)+4,'text-anchor':'end'});t.textContent=Math.round(v);g.appendChild(t)}
+  const step=Math.ceil(n/8);for(let i=0;i<n;i+=step){const t=svgEl('text',{x:x(i),y:H-6,'text-anchor':'middle'});t.textContent=fmtD(dayDate(D[i].d));g.appendChild(t)}
+  svg.appendChild(g);
+  const series=[['all','var(--s-total)','Tổng'],['app','var(--s-app)','App'],['web','var(--s-web)','Web']];
+  series.forEach(([k,c])=>{const p=D.map((o,i)=>(i?'L':'M')+x(i).toFixed(1)+','+y(o[k].size).toFixed(1)).join('');svg.appendChild(svgEl('path',{d:p,fill:'none',stroke:c,'stroke-width':2,'stroke-linejoin':'round','stroke-linecap':'round','stroke-dasharray':k==='all'?'0':'0'}))});
+  const cross=svgEl('line',{y1:m.t,y2:m.t+ih,stroke:'var(--text-3)','stroke-width':1,opacity:0});svg.appendChild(cross);
+  const dots=series.map(([,c])=>{const e=svgEl('circle',{r:4.5,fill:c,stroke:'var(--surface)','stroke-width':2,opacity:0});svg.appendChild(e);return e});
+  const hit=svgEl('rect',{x:m.l,y:m.t,width:iw,height:ih,fill:'transparent'});svg.appendChild(hit);
+  hit.addEventListener('mousemove',e=>{const pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const p=pt.matrixTransform(svg.getScreenCTM().inverse());
+    const i=Math.max(0,Math.min(n-1,Math.round((p.x-m.l)/iw*(n-1))));const o=D[i];
+    cross.setAttribute('x1',x(i));cross.setAttribute('x2',x(i));cross.setAttribute('opacity',.6);
+    series.forEach(([k],j)=>{dots[j].setAttribute('cx',x(i));dots[j].setAttribute('cy',y(o[k].size));dots[j].setAttribute('opacity',1)});
+    const dd=dayDate(o.d);const wd=['CN','T2','T3','T4','T5','T6','T7'][dd.getDay()];
+    showTip(e,`<div class="t">${wd}, ${fmtD(dd)}/${dd.getFullYear()}</div>`+series.map(([k,c,l])=>`<div class="r"><span><i style="background:${c}"></i>${l}</span><b>${o[k].size}</b></div>`).join(''))});
+  hit.addEventListener('mouseleave',()=>{hideTip();cross.setAttribute('opacity',0);dots.forEach(d=>d.setAttribute('opacity',0))});
+  $('#trendTable').innerHTML='<table class="tbl-small"><tr><th>Ngày</th><th class="num">Tổng</th><th class="num">App</th><th class="num">Web</th></tr>'+D.map(o=>`<tr><td>${fmtD(dayDate(o.d))}</td><td class="num">${o.all.size}</td><td class="num">${o.app.size}</td><td class="num">${o.web.size}</td></tr>`).reverse().join('')+'</table>';
+}
+
+function renderHeat(A){
+  const W=['T2','T3','T4','T5','T6','T7','CN'];const max=Math.max(1,...A.heat.flat());
+  let h='<table class="matrix" style="border-spacing:2px"><tr><th class="rowh"></th>'+Array.from({length:24},(_,i)=>`<th style="font-size:10px;padding:0">${i%3===0?i:''}</th>`).join('')+'</tr>';
+  A.heat.forEach((row,ri)=>{h+=`<tr><th class="rowh" style="font-size:11px">${W[ri]}</th>`+row.map((v,ci)=>`<td data-t="${W[ri]} · ${ci}h–${ci+1}h" data-v="${v}" style="height:20px;background:${seqColor(v/max)};border-radius:3px"></td>`).join('')+'</tr>'});
+  h+='</table><div class="seqlegend">Ít <span class="r">'+[0,.15,.3,.45,.6,.75,.9].map(t=>`<i style="background:${seqColor(t)}"></i>`).join('')+'</span> Nhiều phiên</div>';
+  $('#heat').innerHTML=h;
+  $('#heat').querySelectorAll('td').forEach(td=>{td.onmousemove=e=>showTip(e,`<div class="t">${td.dataset.t}</div><div class="r"><span>Số phiên</span><b>${td.dataset.v}</b></div>`);td.onmouseleave=hideTip});
+}
+
+function renderAttn(A){
+  const sc=A.scopeUsers;
+  const never=sc.filter(u=>u.status[0]==='critical').length;
+  const dorm=sc.filter(u=>u.status[0]==='serious').length;
+  const single=sc.filter(u=>{const s=A.per.get(u.id);return s&&Object.keys(s.feats).length===1}).length;
+  const webOnly=sc.filter(u=>{const s=A.per.get(u.id);return s&&s.plat.app===0&&(u.dept==='store'||u.dept==='sm')}).length;
+  const items=[['critical','Chưa từng đăng nhập',never,'Tài khoản đã cấp nhưng chưa vào lần nào'],['serious','Ngủ đông > 14 ngày',dorm,'Từng dùng, đã bỏ'],['single','Chỉ dùng 1 tính năng',single,'Thường chỉ chấm công — cơ hội hướng dẫn thêm'],['webonly','Cửa hàng chưa cài app',webOnly,'NV/QL cửa hàng chỉ vào bằng web']];
+  $('#attn').innerHTML=items.map(([k,t,v,d])=>`<button data-k="${k}"><div class="big">${v}</div><div style="font-weight:600;font-size:13px">${t}</div><div class="t">${d}</div></button>`).join('');
+  $('#attn').querySelectorAll('button').forEach(b=>b.onclick=()=>{S.status=b.dataset.k;S.page=1;renderStatusChips();renderUsers(lastA);document.querySelector('#users').scrollIntoView({behavior:'smooth',block:'start'})});
+}
+
+function renderDept(A,B){
+  const rows=DEPTS.filter(dp=>S.dept==='all'||dp.k===S.dept).map(dp=>{const us=users.filter(u=>u.dept===dp.k);const a=us.filter(u=>A.per.has(u.id)).length,b=us.filter(u=>B.per.has(u.id)).length;return{dp,n:us.length,a,b,p:pct(a,us.length),pb:pct(b,us.length)}}).sort((x,y)=>y.p-x.p);
+  $('#deptBars').innerHTML=rows.map(r=>`<div class="hbar" data-k="${r.dp.k}"><span class="nm">${r.dp.name}</span><span class="track"><span class="fill ghost" style="width:${r.pb}%"></span><span class="fill" style="width:${r.p}%"></span></span><span class="num" style="white-space:nowrap"><b style="color:var(--text)">${r.p}%</b> · ${r.a}/${r.n}</span></div>`).join('');
+  $('#deptBars').querySelectorAll('.hbar').forEach((el,i)=>{const r=rows[i];el.onmousemove=e=>showTip(e,`<div class="t">${r.dp.name}</div><div class="r"><span>Hoạt động kỳ này</span><b>${r.a}/${r.n} (${r.p}%)</b></div><div class="r"><span>Kỳ trước</span><b>${r.b}/${r.n} (${r.pb}%)</b></div>`);el.onmouseleave=hideTip})
+}
+
+function renderMatrix(A){
+  const svcs=Object.keys(SERVICES);
+  let h='<tr><th class="rowh"></th>'+svcs.map(s=>`<th>${SERVICES[s]}</th>`).join('')+'</tr>';
+  DEPTS.filter(dp=>S.dept==='all'||dp.k===S.dept).forEach(dp=>{const us=users.filter(u=>u.dept===dp.k);
+    h+=`<tr><th class="rowh">${dp.name}</th>`+svcs.map(s=>{const c=us.filter(u=>A.svcU[s]&&A.svcU[s].has(u.id)).length;const t=c/us.length;return`<td class="${c?'':'z'}" data-t="${dp.name} · ${SERVICES[s]}" data-v="${c}/${us.length}" style="background:${seqColor(t)};color:${c?seqInk(t):''}">${c?Math.round(t*100)+'%':'–'}</td>`}).join('')+'</tr>'});
+  $('#matrix').innerHTML=h;
+  $('#seqKey').innerHTML=[.05,.2,.35,.5,.65,.8,.95].map(t=>`<i style="background:${seqColor(t)}"></i>`).join('');
+  $('#matrix').querySelectorAll('td').forEach(td=>{td.onmousemove=e=>showTip(e,`<div class="t">${td.dataset.t}</div><div class="r"><span>Đã dùng</span><b>${td.dataset.v} người</b></div>`);td.onmouseleave=hideTip});
+}
+
+function renderFeats(A,B){
+  const m=S.featMetric;
+  const val=(X,k)=>m==='users'?(X.featU[k]?X.featU[k].size:0):(X.featA[k]||0);
+  const ks=Object.keys(FEATS).map(k=>({k,v:val(A,k),p:val(B,k)})).filter(o=>o.v>0).sort((a,b)=>b.v-a.v);
+  const max=Math.max(1,...ks.map(o=>o.v));
+  $('#feats').innerHTML=ks.map(o=>`<div class="hbar" style="grid-template-columns:150px 1fr 110px"><span class="nm">${FEATS[o.k][0]} <span style="color:var(--text-3);font-size:11px">· ${SERVICES[FEATS[o.k][1]]}</span></span><span class="track"><span class="fill" style="width:${o.v/max*100}%"></span></span><span class="num"><b style="color:var(--text)">${nf(o.v)}</b> ${delta(o.v,o.p)}</span></div>`).join('');
+  $('#feats').querySelectorAll('.hbar').forEach((el,i)=>{const o=ks[i];el.onmousemove=e=>showTip(e,`<div class="t">${FEATS[o.k][0]}</div><div class="r"><span>Kỳ này</span><b>${nf(o.v)} ${m==='users'?'người':'thao tác'}</b></div><div class="r"><span>Kỳ trước</span><b>${nf(o.p)}</b></div>`);el.onmouseleave=hideTip});
+}
+
+const STATUS_CHIPS=[['all','Tất cả'],['good','Thường xuyên'],['warning','Thỉnh thoảng'],['serious','Ngủ đông'],['critical','Chưa đăng nhập'],['single','Chỉ 1 tính năng'],['webonly','Cửa hàng chưa cài app']];
+function renderStatusChips(){$('#fStatus').innerHTML=STATUS_CHIPS.map(([k,l])=>`<button data-k="${k}" aria-pressed="${S.status===k}">${l}</button>`).join('');$('#fStatus').querySelectorAll('button').forEach(b=>b.onclick=()=>{S.status=b.dataset.k;S.page=1;renderStatusChips();renderUsers(lastA)})}
+
+let lastA=null;
+const COLS=[
+  ['name','Nhân sự',false],['days','Ngày hoạt động',true],['sess','Phiên',true],['avg','Phút/phiên',true],['acts','Thao tác',true],['svcs','Service đã dùng',false],['plat','Nền tảng',false],['last','Lần cuối',true],['spark','Xu hướng',false],['status','Trạng thái',false]
+];
+function renderUsers(A){
+  lastA=A;
+  const qn=norm(S.q.trim());
+  let rows=A.scopeUsers.map(u=>{const s=A.per.get(u.id)||{days:0,sess:0,mins:0,acts:0,feats:{},svcs:new Set(),plat:{web:0,app:0},byDay:new Set()};
+    return{u,s,days:s.days,sess:s.sess,avg:s.sess?s.mins/s.sess:0,acts:s.acts,last:u.last,name:u.name,status:u.status}});
+  if(S.status==='single')rows=rows.filter(r=>Object.keys(r.s.feats).length===1);
+  else if(S.status==='webonly')rows=rows.filter(r=>r.days>0&&r.s.plat.app===0&&(r.u.dept==='store'||r.u.dept==='sm'));
+  else if(S.status!=='all')rows=rows.filter(r=>r.status[0]===S.status);
+  if(qn)rows=rows.filter(r=>norm(r.u.name+' '+r.u.dp.name+' '+Object.keys(r.s.feats).map(k=>FEATS[k][0]).join(' ')+' '+[...r.s.svcs].map(s=>SERVICES[s]).join(' ')).includes(qn));
+  const {k,dir}=S.sort;const sg=dir==='asc'?1:-1;
+  rows.sort((a,b)=>{const av=k==='name'?norm(a.name.split(' ').pop()+a.name):a[k],bv=k==='name'?norm(b.name.split(' ').pop()+b.name):b[k];return(av<bv?-1:av>bv?1:0)*sg||a.u.id-b.u.id});
+  const per=15,pages=Math.max(1,Math.ceil(rows.length/per));S.page=Math.min(S.page,pages);
+  const view=rows.slice((S.page-1)*per,S.page*per);
+  const from=DAYS-S.P;
+  const head='<thead><tr>'+COLS.map(([ck,l,num])=>{const sortable=['name','days','sess','avg','acts','last'].includes(ck);const as=S.sort.k===ck?(S.sort.dir==='asc'?'ascending':'descending'):'none';
+    return`<th ${num?'class="num"':''} ${sortable?`aria-sort="${as}"`:''}>${sortable?`<button data-k="${ck}">${l}<span class="ar">${as==='ascending'?'▲':as==='descending'?'▼':'↕'}</span></button>`:l}</th>`}).join('')+'</tr></thead>';
+  const body='<tbody>'+(view.length?view.map(r=>{
+    const ini=r.u.name.split(' ').slice(-2).map(w=>w[0]).join('');
+    const lastTxt=r.last<0?'—':(DAYS-1-r.last===0?'Hôm nay':`${DAYS-1-r.last} ngày trước`);
+    const pl=r.s.plat.app&&r.s.plat.web?'App + Web':r.s.plat.app?'App':r.s.plat.web?'Web':'—';
+    const bins=10,bw=S.P/bins,b=Array(bins).fill(0);r.s.byDay.forEach(d=>{b[Math.min(bins-1,Math.floor((d-from)/bw))]++});const bm=Math.max(1,Math.ceil(bw));
+    const sp=`<svg width="70" height="20" aria-hidden="true">${b.map((v,i)=>`<rect x="${i*7}" y="${20-Math.max(1.5,v/bm*18)}" width="5" height="${Math.max(1.5,v/bm*18)}" rx="1.5" fill="${v?'var(--s-web)':'var(--grid)'}"/>`).join('')}</svg>`;
+    const [sk,sl,si]=r.status;
+    return`<tr data-u="${r.u.id}"><td><div class="who"><span class="av">${ini}</span><div><div class="n">${r.u.name}</div><div class="d">${r.u.dp.name}</div></div></div></td>
+      <td class="num">${r.days}<span style="color:var(--text-3)">/${S.P}</span></td><td class="num">${r.sess}</td><td class="num">${r.avg?r.avg.toFixed(1):'—'}</td><td class="num">${nf(r.acts)}</td>
+      <td style="white-space:normal;min-width:170px">${[...r.s.svcs].map(s=>`<span class="chip">${SERVICES[s]}</span>`).join('')||'<span style="color:var(--text-3)">—</span>'}</td>
+      <td>${pl}</td><td>${lastTxt}</td><td>${sp}</td><td><span class="status st-${sk}"><span class="dot">${si}</span>${sl}</span></td></tr>`}).join(''):`<tr><td colspan="10" style="text-align:center;color:var(--text-3);padding:24px">Không có nhân sự khớp bộ lọc</td></tr>`)+'</tbody>';
+  $('#users').innerHTML=head+body;
+  $('#users').querySelectorAll('th button').forEach(b=>b.onclick=()=>{const k=b.dataset.k;S.sort=S.sort.k===k?{k,dir:S.sort.dir==='asc'?'desc':'asc'}:{k,dir:k==='name'?'asc':'desc'};renderUsers(lastA)});
+  $('#users').querySelectorAll('tbody tr[data-u]').forEach(tr=>tr.onclick=()=>openDrawer(+tr.dataset.u));
+  $('#pager').innerHTML=`<span>${rows.length} nhân sự · trang ${S.page}/${pages}</span><button ${S.page<=1?'disabled':''} data-p="-1">‹</button><button ${S.page>=pages?'disabled':''} data-p="1">›</button>`;
+  $('#pager').querySelectorAll('button').forEach(b=>b.onclick=()=>{S.page+=+b.dataset.p;renderUsers(lastA)});
+}
+
+function openDrawer(id){
+  const u=users[id];const s=lastA.per.get(id)||{days:0,sess:0,mins:0,acts:0,feats:{},svcs:new Set(),plat:{web:0,app:0}};
+  const my=recs.filter(r=>r.u===id);const set=new Map(my.map(r=>[r.d,r.sess.length]));
+  // last 18 weeks calendar aligned to Monday
+  const startD=DAYS-1-((dayDate(DAYS-1).getDay()+6)%7)-17*7;
+  let cal='';for(let d=startD;d<DAYS;d++){const v=set.get(d)||0;cal+=`<i title="${fmtD(dayDate(d))}: ${v} phiên" style="background:${v?seqColor(Math.min(1,v/4)):''}"></i>`}
+  const hours=Array(24).fill(0);my.forEach(r=>r.sess.forEach(x=>hours[x.h]++));const hm=Math.max(1,...hours);
+  const fe=Object.entries(s.feats).sort((a,b)=>b[1]-a[1]);const fm=Math.max(1,...fe.map(x=>x[1]));
+  const [sk,sl,si]=u.status;
+  $('#drawer').innerHTML=`<button class="btn close" id="dClose">Đóng ✕</button>
+   <div class="who" style="margin-top:4px"><span class="av" style="width:44px;height:44px;font-size:15px">${u.name.split(' ').slice(-2).map(w=>w[0]).join('')}</span><div><div class="n" style="font-size:16px">${u.name}</div><div class="d">${u.dp.name} · <span class="status st-${sk}" style="font-size:11px"><span class="dot" style="width:13px;height:13px;font-size:9px">${si}</span>${sl}</span></div></div></div>
+   <div class="dgrid"><div><b>${s.days}</b><span>ngày / ${S.P}</span></div><div><b>${s.sess}</b><span>phiên</span></div><div><b>${s.sess?(s.mins/s.sess).toFixed(0):0}′</b><span>TB / phiên</span></div><div><b>${nf(s.acts)}</b><span>thao tác</span></div></div>
+   <h3 style="font-size:13px;margin:16px 0 8px">Lịch truy cập 18 tuần</h3><div class="cal">${cal}</div>
+   <h3 style="font-size:13px;margin:18px 0 8px">Giờ hay vào</h3>
+   <svg viewBox="0 0 480 60" width="100%">${hours.map((v,i)=>`<rect x="${i*20+2}" y="${48-v/hm*44}" width="16" height="${Math.max(1.5,v/hm*44)}" rx="3" fill="${v?'var(--s-web)':'var(--grid)'}"><title>${i}h: ${v} phiên</title></rect>${i%3===0?`<text x="${i*20+10}" y="59" text-anchor="middle">${i}h</text>`:''}`).join('')}</svg>
+   <h3 style="font-size:13px;margin:18px 0 8px">Tính năng trong kỳ</h3>
+   ${fe.length?fe.map(([k,v])=>`<div class="hbar" style="grid-template-columns:140px 1fr 50px"><span class="nm">${FEATS[k][0]}</span><span class="track"><span class="fill" style="width:${v/fm*100}%"></span></span><span class="num">${v}</span></div>`).join(''):'<p class="hint">Không có hoạt động trong kỳ.</p>'}
+   <p style="margin-top:18px;font-size:13px">Nền tảng: <b>${s.plat.app} phiên App</b> · <b>${s.plat.web} phiên Web</b></p>
+   <button class="btn" style="margin-top:6px">Xem nhật ký thao tác của người này →</button>
+   <p class="hint" style="margin-top:6px">Mở tab “Nhật ký hoạt động” đã lọc sẵn nhân sự + kỳ.</p>`;
+  $('#drawer').classList.add('open');$('#scrim').classList.add('open');$('#dClose').onclick=closeDrawer;$('#dClose').focus();
+}
+function closeDrawer(){$('#drawer').classList.remove('open');$('#scrim').classList.remove('open')}
+$('#scrim').onclick=closeDrawer;document.addEventListener('keydown',e=>{if(e.key==='Escape')closeDrawer()});
+
+// ---------- filters ----------
+$('#fDept').innerHTML='<option value="all">Tất cả bộ phận</option>'+DEPTS.map(d=>`<option value="${d.k}">${d.name} (${d.n})</option>`).join('');
+$('#fDept').onchange=e=>{S.dept=e.target.value;S.page=1;render()};
+function seg(id,key,after){document.querySelectorAll(id+' button').forEach(b=>b.onclick=()=>{document.querySelectorAll(id+' button').forEach(x=>x.setAttribute('aria-pressed','false'));b.setAttribute('aria-pressed','true');S[key]=key==='P'?+b.dataset.v:b.dataset.v;S.page=1;after()})}
+seg('#fPeriod','P',render);seg('#fPlat','plat',render);
+seg('#fFeatMetric','featMetric',()=>{const to=DAYS-1;renderFeats(aggregate(DAYS-S.P,to),aggregate(DAYS-2*S.P,DAYS-S.P-1))});
+let qt;$('#q').oninput=e=>{clearTimeout(qt);qt=setTimeout(()=>{S.q=e.target.value;S.page=1;renderUsers(lastA)},150)};
+renderStatusChips();render();
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',render);
+</script>
+</body>
+</html>
